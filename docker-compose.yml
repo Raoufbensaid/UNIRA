@@ -1,0 +1,12 @@
+# Alternative à `pnpm services`. Lit le mot de passe depuis .env (POSTGRES_PASSWORD à ajouter, identique à DATABASE_URL).
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: unira, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD}", POSTGRES_DB: unira }
+    ports: ["127.0.0.1:5544:5432"]
+    volumes: [pg:/var/lib/postgresql/data]
+  redis:
+    image: redis:7-alpine
+    command: redis-server --maxmemory-policy noeviction
+    ports: ["127.0.0.1:6380:6379"]
+volumes: { pg: {} }

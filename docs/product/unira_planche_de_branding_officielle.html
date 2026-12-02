@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIRA — Planche de Branding Officielle</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#111318',
+            ivory: '#F4F2ED',
+            indigo: '#8582E9',
+            silver: '#A8AAB5',
+          },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          letterSpacing: {
+            editorial: '-0.025em',
+            brand: '0.22em',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base typographique et rendu net des vecteurs */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F4F2ED;
+      color: #111318;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    svg {
+      shape-rendering: geometricPrecision;
+    }
+
+    /* Grille de construction géométrique optionnelle (inspecteur) */
+    .grid-overlay {
+      background-image:
+        linear-gradient(to right, rgba(133, 130, 233, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(133, 130, 233, 0.14) 1px, transparent 1px);
+      background-size: 15px 15px;
+    }
+
+    /* Subtile transition pour les états interactifs */
+    .brand-transition {
+      transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Barre de défilement sobre */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F2ED;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4D2CC;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A8AAB5;
+    }
+  </style>
+</head>
+
+<body class="bg-ivory text-obsidian selection:bg-indigo/20 selection:text-obsidian">
+
+  <!-- Toast de notification discret pour la copie (HEX / SVG) -->
+  <div
+    id="toast-banner"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 brand-transition flex items-center gap-2.5 rounded-full border border-obsidian/15 bg-obsidian px-4 py-2.5 text-xs font-medium text-ivory shadow-sm"
+  >
+    <span class="h-2 w-2 rounded-full bg-indigo"></span>
+    <span id="toast-text">Copié dans le presse-papiers</span>
+  </div>
+
+  <!-- Barre de navigation supérieure sticky -->
+  <header class="sticky top-0 z-40 border-b border-obsidian/10 bg-ivory/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+      <!-- Marque dans le header -->
+      <a href="#top" class="flex items-center gap-3 group">
+        <div id="header-mark-container" class="h-7 w-7 flex items-center justify-center"></div>
+        <div class="flex items-center gap-2.5">
+          <span class="text-xs font-semibold tracking-[0.24em] text-obsidian">UNIRA</span>
+          <span class="hidden sm:inline-block h-3.5 w-[1px] bg-obsidian/15"></span>
+          <span class="hidden sm:inline-block font-mono text-[11px] text-obsidian/60">BRAND SYSTEM 01</span>
+        </div>
+      </a>
+
+      <!-- Liens de section -->
+      <nav aria-label="Navigation principale" class="hidden md:flex items-center gap-6 text-xs font-medium text-obsidian/70">
+        <a href="#manifeste" class="hover:text-obsidian brand-transition">Manifeste</a>
+        <a href="#directions" class="hover:text-obsidian brand-transition">3 Directions</a>
+        <a href="#variantes" class="hover:text-obsidian brand-transition">10 Variantes</a>
+        <a href="#palette-typo" class="hover:text-obsidian brand-transition">Couleurs & Typo</a>
+        <a href="#mockups" class="hover:text-obsidian brand-transition">Mise en situation</a>
+      </nav>
+
+      <!-- Contrôles d'inspection globale -->
+      <div class="flex items-center gap-2">
+        <button
+          id="toggle-accent-btn"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-full border border-obsidian/15 bg-white px-3 py-1.5 text-xs font-medium text-obsidian hover:border-obsidian/35 brand-transition"
+          aria-pressed="true"
+        >
+          <span id="accent-dot" class="h-2 w-2 rounded-full bg-indigo"></span>
+          <span>Accent Indigo : <strong id="accent-status-label">Actif</strong></span>
+        </button>
+
+        <button
+          id="toggle-grid-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-full border border-obsidian/15 bg-white px-3 py-1.5 text-xs font-medium text-obsidian hover:border-obsidian/35 brand-transition"
+          aria-pressed="false"
+        >
+          <span class="font-mono text-[11px] text-obsidian/60">#</span>
+          <span>Grille</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- SECTION 1 : EN-TÊTE & MANIFESTE DE MARQUE -->
+    <section id="manifeste" class="border-b border-obsidian/10">
+      <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+        <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
+          <!-- Colonne gauche : Identité & Manifeste -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 rounded-full border border-obsidian/10 bg-white/80 px-3.5 py-1 text-[11px] font-mono uppercase tracking-wider text-obsidian/70">
+              <span>Identité Visuelle Officielle</span>
+              <span class="text-obsidian/30">•</span>
+              <span>SaaS / IA / Espace Unifié</span>
+            </div>
+
+            <h1 class="text-4xl font-medium tracking-editorial text-obsidian sm:text-5xl lg:text-6xl leading-[1.06]">
+              Everything, intelligently connected.
+            </h1>
+
+            <p class="max-w-2xl text-base leading-relaxed text-obsidian/75 sm:text-lg">
+              <strong class="font-semibold text-obsidian">UNIRA</strong> réunit les outils essentiels du travail moderne — Notion, Slack, Gmail, Outlook, Google Calendar, GitHub, Trello, Jira et bien d’autres — au sein d’une architecture unique, calme et intelligente. Centre de notifications universel, messagerie centralisée, calendrier unifié, recherche transversale, assistant IA, automatisation et espace collaboratif convergent dans une expérience sans friction.
+            </p>
+
+            <!-- Valeurs clés -->
+            <div class="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
+              <div class="rounded-xl border border-obsidian/10 bg-white/70 p-3.5">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-obsidian/50">01 / Architecture</p>
+                <p class="mt-1 text-sm font-medium text-obsidian">Unification & Fluidité</p>
+              </div>
+              <div class="rounded-xl border border-obsidian/10 bg-white/70 p-3.5">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-obsidian/50">02 / Cognition</p>
+                <p class="mt-1 text-sm font-medium text-obsidian">Intelligence Calme</p>
+              </div>
+              <div class="rounded-xl border border-obsidian/10 bg-white/70 p-3.5">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-obsidian/50">03 / Ergonomie</p>
+                <p class="mt-1 text-sm font-medium text-obsidian">Simplicité Radicale</p>
+              </div>
+              <div class="rounded-xl border border-obsidian/10 bg-white/70 p-3.5">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-obsidian/50">04 / Posture</p>
+                <p class="mt-1 text-sm font-medium text-obsidian">Précision Intemporelle</p>
+              </div>
+            </div>
+
+            <!-- Écosystème connecté (badges sobres) -->
+            <div class="pt-2">
+              <p class="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-obsidian/50">
+                Écosystème applicatif centralisé
+              </p>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="rounded-md border border-obsidian/10 bg-white/80 px-2.5 py-1 text-xs font-medium text-obsidian/80">Notion</span>
+                <span class="rounded-md border border-obsidian/10 bg-white/80 px-2.5 py-1 text-xs font-medium text-obsidian/80">Slack</span>
+                <span class="rounded-md border border-obsidian/10 bg-white/80 px-2.5 py-1 text-xs font-medium text-obsidian/80">Gmail</span>
+                <span class="rounded-md border border-obsidian/10 bg-white/80 px-2.5 py-1 text-xs font-medium text-obsidian/80">Outlook</span>
+                <span class="rounded-md border border-obsidian/10 bg-white/80 px-2.5 py-1 text-xs font-medium text-obsidian/80">Google Calendar</span>
+                <span class="rounded-md border border-obsidian/10 bg-white/80 px-2.5 py-1 text-xs font-medium text-obsidian/80">GitHub</span>
+                <span class="rounded-md border border-obsidian/10 bg-white/80 px-2.5 py-1 text-xs font-medium text-obsidian/80">Trello</span>
+                <span class="rounded-md border border-obsidian/10 bg-white/80 px-2.5 py-1 text-xs font-medium text-obsidian/80">Jira</span>
+                <span class="rounded-md border border-obsidian/10 bg-obsidian/5 px-2.5 py-1 font-mono text-[11px] text-obsidian/65">+ Automatisations & IA</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Colonne droite : Carte signature officielle ("Le Noyau Optique") -->
+          <div class="lg:col-span-5">
+            <div class="relative rounded-2xl border border-obsidian/12 bg-white p-6 sm:p-8">
+              <div class="flex items-center justify-between border-b border-obsidian/10 pb-4">
+                <div>
+                  <span class="font-mono text-[10px] uppercase tracking-widest text-obsidian/50">Signature Retenue</span>
+                  <h2 class="mt-0.5 text-sm font-semibold text-obsidian">Le Noyau Optique (Direction 03)</h2>
+                </div>
+                <span class="rounded-full bg-obsidian px-2.5 py-1 font-mono text-[10px] font-medium text-ivory">OFFICIEL</span>
+              </div>
+
+              <!-- Zone d'affichage du logo principal avec grille optionnelle -->
+              <div
+                id="hero-logo-stage"
+                class="relative my-6 flex h-56 w-full flex-col items-center justify-center rounded-xl border border-obsidian/10 bg-ivory/60 px-4"
+              >
+                <div class="inspectable-grid pointer-events-none absolute inset-0 rounded-xl opacity-0 brand-transition grid-overlay"></div>
+                <div id="hero-logo-mount" class="relative z-10 flex flex-col items-center justify-center"></div>
+              </div>
+
+              <div class="flex flex-col gap-3 border-t border-obsidian/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-xs leading-relaxed text-obsidian/65">
+                  Quatre plans modulaires convergent autour d’une ouverture centrale équilibrée.
+                </p>
+                <button
+                  type="button"
+                  onclick="copyOfficialSvg()"
+                  class="shrink-0 rounded-lg border border-obsidian/15 bg-ivory px-3 py-2 font-mono text-[11px] font-medium text-obsidian hover:bg-obsidian hover:text-ivory brand-transition"
+                >
+                  Copier SVG
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 : EXPLORATION DES 3 DIRECTIONS ARTISTIQUES -->
+    <section id="directions" class="border-b border-obsidian/10 bg-white/45">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div class="max-w-3xl space-y-3">
+          <span class="font-mono text-xs uppercase tracking-widest text-obsidian/50">Processus Créatif — Étape 01</span>
+          <h2 class="text-3xl font-medium tracking-editorial text-obsidian sm:text-4xl">
+            Exploration de trois directions artistiques distinctes
+          </h2>
+          <p class="text-sm leading-relaxed text-obsidian/70 sm:text-base">
+            Avant toute validation, trois pistes conceptuelles indépendantes ont été explorées selon les cinq piliers d’analyse. La <strong class="font-medium text-obsidian">Direction 03 — Noyau Optique</strong> a été sélectionnée pour sa géométrie épurée, sa tenue à très petite échelle et sa capacité à incarner l’unification sans cliché technologique.
+          </p>
+        </div>
+
+        <!-- Sélecteur interactif de direction (Mobile / Focus) + Grille complète -->
+        <div class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3" id="directions-grid">
+          <!-- Direction 01 : Convergence Modulaire -->
+          <article class="flex flex-col justify-between rounded-2xl border border-obsidian/12 bg-white p-6 brand-transition hover:border-obsidian/30">
+            <div>
+              <div class="flex items-center justify-between gap-2 border-b border-obsidian/10 pb-4">
+                <span class="font-mono text-xs text-obsidian/55">DIRECTION 01</span>
+                <span class="rounded-full border border-obsidian/15 px-2.5 py-0.5 font-mono text-[10px] text-obsidian/65">EXPLORÉE</span>
+              </div>
+
+              <!-- Aperçu symbolique Direction 01 -->
+              <div class="my-5 flex h-32 items-center justify-center rounded-xl border border-obsidian/10 bg-ivory/70">
+                <svg viewBox="0 0 120 120" class="h-20 w-20" fill="none" aria-label="Symbole Direction 01 Convergence Modulaire">
+                  <!-- Trois blocs architecturaux convergents en angle -->
+                  <path d="M22 24H68V42H40V96H22V24Z" fill="#111318" />
+                  <path d="M50 50H98V68H68V96H50V50Z" fill="#111318" fill-opacity="0.72" />
+                  <rect x="76" y="24" width="22" height="18" fill="#8582E9" class="indigo-accent-shape" />
+                </svg>
+              </div>
+
+              <h3 class="text-lg font-semibold text-obsidian">Convergence Modulaire</h3>
+              <p class="mt-0.5 font-mono text-xs text-obsidian/55">Plans architecturaux emboîtés</p>
+
+              <dl class="mt-4 space-y-3 text-xs leading-relaxed">
+                <div>
+                  <dt class="font-semibold uppercase tracking-wider text-[10px] text-obsidian/50">Concept</dt>
+                  <dd class="mt-0.5 text-obsidian/80">Des volumes rectangulaires purs s’emboîtent comme des espaces de travail imbriqués, guidant le regard vers un point d’ancrage commun.</dd>
+                </div>
+                <div>
+                  <dt class="font-semibold uppercase tracking-wider text-[10px] text-obsidian/50">Symbolique</dt>
+                  <dd class="mt-0.5 text-obsidian/80">La cohabitation ordonnée d’outils distincts (documents, messages, tâches, code) dans une structure hiérarchique claire.</dd>
+                </div>
+                <div>
+                  <dt class="font-semibold uppercase tracking-wider text-[10px] text-obsidian/50">Composition</dt>
+                  <dd class="mt-0.5 text-obsidian/80">Asymétrie maîtrisée sur grille modulaire avec angles droits nets et jeu de densités tonales.</dd>
+                </div>
+                <div>
+                  <dt class="font-semibold uppercase tracking-wider text-[10px] text-obsidian/50">Approche Typographique</dt>
+                  <dd class="mt-0.5 text-obsidian/80">Sans-serif géométrique très structurée, chasse régulière et terminaisons franches, évoquant une grille éditoriale rigoureuse.</dd>
+                </div>
+                <div>
+                  <dt class="font-semibold uppercase tracking-wider text-[10px] text-obsidian/50">Justification Artistique</dt>
+                  <dd class="mt-0.5 text-obsidian/80">Très lisible et architecturale, mais légèrement plus statique et angulaire que la fluidité recherchée pour une plateforme d’automatisation et d’IA.</dd>
+                </div>
+              </dl>
+            </div>
+          </article>
+
+          <!-- Direction 02 : Flux Continu -->
+          <article class="flex flex-col justify-between rounded-2xl border border-obsidian/12 bg-white p-6 brand-transition hover:border-obsidian/30">
+            <div>
+              <div class="flex items-center justify-between gap-2 border-b border-obsidian/10 pb-4">
+                <span class="font-mono text-xs text-obsidian/55">DIRECTION 02</span>
+                <span class="rounded-full border border-obsidian/15 px-2.5 py-0.5 font-mono text-[10px] text-obsidian/65">EXPLORÉE</span>
+              </div>
+
+              <!-- Aperçu symbolique Direction 02 -->
+              <div class="my-5 flex h-32 items-center justify-center rounded-xl border border-obsidian/10 bg-ivory/70">
+                <svg viewBox="0 0 120 120" class="h-20 w-20" fill="none" aria-label="Symbole Direction 02 Flux Continu">
+                  <!-- Ruban continu en boucle fermée non-infini (forme de piste unifiée) -->
+                  <path
+                    d="M36 32H84C91.732 32 98 38.268 98 46V74C98 81.732 91.732 88 84 88H36C28.268 88 22 81.732 22 74V46C22 38.268 28.268 32 36 32Z"
+                    stroke="#111318"
+                    stroke-width="12"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M44 60H76"
+                    stroke="#8582E9"
+                    stroke-width="10"
+                    stroke-linecap="round"
+                    class="indigo-accent-stroke"
+                  />
+                </svg>
+              </div>
+
+              <h3 class="text-lg font-semibold text-obsidian">Flux Continu</h3>
+              <p class="mt-0.5 font-mono text-xs text-obsidian/55">Piste unifiée à trait continu</p>
+
+              <dl class="mt-4 space-y-3 text-xs leading-relaxed">
+                <div>
+                  <dt class="font-semibold uppercase tracking-wider text-[10px] text-obsidian/50">Concept</dt>
+                  <dd class="mt-0.5 text-obsidian/80">Un contour continu aux coins arrondis généreux traversé par un axe central, exprimant la circulation ininterrompue de l’information.</dd>
+                </div>
+                <div>
+                  <dt class="font-semibold uppercase tracking-wider text-[10px] text-obsidian/50">Symbolique</dt>
+                  <dd class="mt-0.5 text-obsidian/80">La continuité entre recherche transversale, messagerie et automatisation sans rupture de contexte.</dd>
+                </div>
+                <div>
+                  <dt class="font-semibold uppercase tracking-wider text-[10px] text-obsidian/50">Composition</dt>
+                  <dd class="mt-0.5 text-obsidian/80">Forme enveloppante horizontale équilibrée, centrée sur une barre d’action ou de synthèse transversale.</dd>
+                </div>
+                <div>
+                  <dt class="font-semibold uppercase tracking-wider text-[10px] text-obsidian/50">Approche Typographique</dt>
+                  <dd class="mt-0.5 text-obsidian/80">Sans-serif souple aux courbes douces, espacement naturel et allure conviviale orientée produit grand public.</dd>
+                </div>
+                <div>
+                  <dt class="font-semibold uppercase tracking-wider text-[10px] text-obsidian/50">Justification Artistique</dt>
+                  <dd class="mt-0.5 text-obsidian/80">Chaleureuse et accessible, mais moins distinctive en icône carrée compacte et plus proche d’un cadre de fenêtre classique.</dd>
+                </div>
+              </dl>
+            </div>
+          </article>
+
+          <!-- Direction 03 : Noyau Optique (RETENUE) -->
+          <article class="flex flex-col justify-between rounded-2xl border-2 border-obsidian bg-white p-6 ring-1 ring-indigo/30">
+            <div>
+              <div class="flex items-center justify-between gap-2 border-b border-obsidian/10 pb-4">
+                <span class="font-mono text-xs font-semibold text-obsidian">DIRECTION 03</span>
+                <span class="rounded-full bg-obsidian px-2.5 py-0.5 font-mono text-[10px] font-medium text-ivory">RETENUE</span>
+              </div>
+
+              <!-- Aperçu symbolique Direction 03 (Symbole Officiel) -->
+              <div class="my-5 flex h-32 items-center justify-center rounded-xl border border-obsidian/15 bg-ivory">
+                <div id="dir03-symbol-mount" class="h-20 w-20"></div>
+              </div>
+
+              <h3 class="text-lg font-semibold text-obsidian">Noyau Optique</h3>
+              <p class="mt-0.5 font-mono text-xs text-indigo font-medium">Quatre lames convergentes & ouverture centrale</p>
+
+              <dl class="mt-4 space-y-3 text-xs leading-relaxed">
+                <div>
+                  <dt class="font-semibold uppercase tracking-wider text-[10px] text-obsidian/50">Concept</dt>
+                  <dd class="mt-0.5 text-obsidian/80">Quatre plans géométriques nets orientés selon une symétrie rotative précise convergeant vers un cœur ouvert et calme.</dd>
+                </div>
+                <div>
+                  <dt class="font-semibold uppercase tracking-wider text-[10px] text-obsidian/50">Symbolique</dt>
+                  <dd class="mt-0.5 text-obsidian/80">La focalisation intelligente : multiples flux métiers convergent vers un point de clarté unique sans s’entrechoquer.</dd>
+                </div>
+                <div>
+                  <dt class="font-semibold uppercase tracking-wider text-[10px] text-obsidian/50">Composition</dt>
+                  <dd class="mt-0.5 text-obsidian/80">Silhouette carrée équilibrée à 90°, espace négatif central respirant et biseaux francs lisibles de 16 px à l’affiche.</dd>
+                </div>
+                <div>
+                  <dt class="font-semibold uppercase tracking-wider text-[10px] text-obsidian/50">Approche Typographique</dt>
+                  <dd class="mt-0.5 text-obsidian/80">Logotype UNIRA sans-serif géométrique sur mesure, affiné sur U, N, I, R et A pour une présence calme, internationale et haut de gamme.</dd>
+                </div>
+                <div>
+                  <dt class="font-semibold uppercase tracking-wider text-[10px] text-obsidian/50">Justification Artistique</dt>
+                  <dd class="mt-0.5 text-obsidian/80">Choix décisif : évite tout cliché visuel, fonctionne immédiatement en noir ou blanc pur, et offre un point d’ancrage idéal pour l’accent Indigo.</dd>
+                </div>
+              </dl>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 : SYSTÈME DE LOGO OFFICIEL & 10 VARIANTES REQUISES -->
+    <section id="variantes" class="border-b border-obsidian/10">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div class="max-w-2xl space-y-3">
+            <span class="font-mono text-xs uppercase tracking-widest text-obsidian/50">Système d’Identité — Étape 02</span>
+            <h2 class="text-3xl font-medium tracking-editorial text-obsidian sm:text-4xl">
+              Les 10 variantes officielles d’UNIRA
+            </h2>
+            <p class="text-sm leading-relaxed text-obsidian/70 sm:text-base">
+              Chaque déclinaison est construite en géométrie vectorielle propre, calibrée pour conserver sa précision en monochrome pur, sur fond clair Ivory, sur fond sombre Obsidian, en icône mobile ou en favicon miniature.
+            </p>
+          </div>
+          <div class="font-mono text-xs text-obsidian/55">
+            Cliquez sur une carte pour copier son SVG
+          </div>
+        </div>
+
+        <!-- Grille des 10 variantes -->
+        <div id="variants-grid" class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <!-- Rempli dynamiquement par JS pour garantir un rendu vectoriel propre et cohérent -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4 : PALETTE DE COULEURS & SYSTÈME TYPOGRAPHIQUE -->
+    <section id="palette-typo" class="border-b border-obsidian/10 bg-white/45">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div class="max-w-2xl space-y-3">
+          <span class="font-mono text-xs uppercase tracking-widest text-obsidian/50">Fondamentaux — Étape 03</span>
+          <h2 class="text-3xl font-medium tracking-editorial text-obsidian sm:text-4xl">
+            Palette chromatique & typographie
+          </h2>
+          <p class="text-sm leading-relaxed text-obsidian/70 sm:text-base">
+            Une palette sobre dominée par le contraste franc entre <span class="font-medium text-obsidian">Obsidian</span> et <span class="font-medium text-obsidian">Ivory</span>, soutenue par <span class="font-medium text-obsidian">Silver</span> pour les hiérarchies secondaires et <span class="font-medium text-obsidian">Indigo</span> comme accent chirurgical.
+          </p>
+        </div>
+
+        <!-- Swatches de la palette principale -->
+        <div class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" id="palette-grid">
+          <!-- Obsidian -->
+          <button
+            type="button"
+            onclick="copyHex('#111318', 'Obsidian')"
+            class="group text-left rounded-2xl border border-obsidian/12 bg-white p-4 brand-transition hover:border-obsidian/35"
+          >
+            <div class="h-24 w-full rounded-xl bg-obsidian border border-obsidian/10 flex items-end justify-between p-3">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-ivory/70">Primaire Sombre</span>
+              <span class="rounded bg-ivory/15 px-1.5 py-0.5 font-mono text-[10px] text-ivory opacity-0 group-hover:opacity-100 brand-transition">Copier</span>
+            </div>
+            <div class="mt-3.5 flex items-baseline justify-between">
+              <h3 class="text-sm font-semibold text-obsidian">Obsidian</h3>
+              <span class="font-mono text-xs font-medium text-obsidian/75">#111318</span>
+            </div>
+            <p class="mt-1 text-xs leading-relaxed text-obsidian/65">
+              Fonds sombres profonds, logotype principal sur fond clair et textes à fort contraste.
+            </p>
+          </button>
+
+          <!-- Ivory -->
+          <button
+            type="button"
+            onclick="copyHex('#F4F2ED', 'Ivory')"
+            class="group text-left rounded-2xl border border-obsidian/12 bg-white p-4 brand-transition hover:border-obsidian/35"
+          >
+            <div class="h-24 w-full rounded-xl bg-ivory border border-obsidian/15 flex items-end justify-between p-3">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-obsidian/60">Surface Claire</span>
+              <span class="rounded bg-obsidian/10 px-1.5 py-0.5 font-mono text-[10px] text-obsidian opacity-0 group-hover:opacity-100 brand-transition">Copier</span>
+            </div>
+            <div class="mt-3.5 flex items-baseline justify-between">
+              <h3 class="text-sm font-semibold text-obsidian">Ivory</h3>
+              <span class="font-mono text-xs font-medium text-obsidian/75">#F4F2ED</span>
+            </div>
+            <p class="mt-1 text-xs leading-relaxed text-obsidian/65">
+              Fond éditorial chaleureux et lumineux, évitant l’éblouissement d’un blanc clinique brut.
+            </p>
+          </button>
+
+          <!-- Indigo -->
+          <button
+            type="button"
+            onclick="copyHex('#8582E9', 'Indigo')"
+            class="group text-left rounded-2xl border border-obsidian/12 bg-white p-4 brand-transition hover:border-obsidian/35"
+          >
+            <div class="h-24 w-full rounded-xl bg-indigo border border-obsidian/10 flex items-end justify-between p-3">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-obsidian/80">Accent Subtil</span>
+              <span class="rounded bg-obsidian/15 px-1.5 py-0.5 font-mono text-[10px] text-obsidian opacity-0 group-hover:opacity-100 brand-transition">Copier</span>
+            </div>
+            <div class="mt-3.5 flex items-baseline justify-between">
+              <h3 class="text-sm font-semibold text-obsidian">Indigo</h3>
+              <span class="font-mono text-xs font-medium text-obsidian/75">#8582E9</span>
+            </div>
+            <p class="mt-1 text-xs leading-relaxed text-obsidian/65">
+              Touche d’intelligence et de précision : état actif, repère IA ou facette sélective. Jamais dominant.
+            </p>
+          </button>
+
+          <!-- Silver -->
+          <button
+            type="button"
+            onclick="copyHex('#A8AAB5', 'Silver')"
+            class="group text-left rounded-2xl border border-obsidian/12 bg-white p-4 brand-transition hover:border-obsidian/35"
+          >
+            <div class="h-24 w-full rounded-xl bg-silver border border-obsidian/10 flex items-end justify-between p-3">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-obsidian/80">Neutre Secondaire</span>
+              <span class="rounded bg-obsidian/15 px-1.5 py-0.5 font-mono text-[10px] text-obsidian opacity-0 group-hover:opacity-100 brand-transition">Copier</span>
+            </div>
+            <div class="mt-3.5 flex items-baseline justify-between">
+              <h3 class="text-sm font-semibold text-obsidian">Silver</h3>
+              <span class="font-mono text-xs font-medium text-obsidian/75">#A8AAB5</span>
+            </div>
+            <p class="mt-1 text-xs leading-relaxed text-obsidian/65">
+              Métadonnées, bordures discrètes, icônes inactives et hiérarchies d’arrière-plan.
+            </p>
+          </button>
+        </div>
+
+        <!-- Spécimen Typographique & Anatomie du Logotype UNIRA -->
+        <div class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <!-- Anatomie des lettres U N I R A -->
+          <div class="lg:col-span-7 rounded-2xl border border-obsidian/12 bg-white p-6 sm:p-8">
+            <div class="flex items-center justify-between border-b border-obsidian/10 pb-4">
+              <div>
+                <span class="font-mono text-[10px] uppercase tracking-widest text-obsidian/50">Logotype Sur Mesure</span>
+                <h3 class="mt-0.5 text-base font-semibold text-obsidian">Construction géométrique — U · N · I · R · A</h3>
+              </div>
+              <span class="font-mono text-[11px] text-obsidian/55">SANS-SÉRIF GÉOMÉTRIQUE</span>
+            </div>
+
+            <!-- Grand spécimen vectoriel du mot UNIRA -->
+            <div class="my-6 flex items-center justify-center rounded-xl border border-obsidian/10 bg-ivory/70 py-8 px-4">
+              <div id="wordmark-specimen-mount" class="w-full max-w-md"></div>
+            </div>
+
+            <!-- Notes de dessin sur chaque lettre -->
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-5 text-xs">
+              <div class="rounded-xl border border-obsidian/10 bg-ivory/40 p-3">
+                <p class="font-mono text-sm font-semibold text-obsidian">U</p>
+                <p class="mt-1 text-[11px] leading-relaxed text-obsidian/70">Branches parallèles équilibrées et base courbée tendue, sans empattement.</p>
+              </div>
+              <div class="rounded-xl border border-obsidian/10 bg-ivory/40 p-3">
+                <p class="font-mono text-sm font-semibold text-obsidian">N</p>
+                <p class="mt-1 text-[11px] leading-relaxed text-obsidian/70">Diagonale franche reliant deux montants stables avec jonctions nettes.</p>
+              </div>
+              <div class="rounded-xl border border-obsidian/10 bg-ivory/40 p-3">
+                <p class="font-mono text-sm font-semibold text-obsidian">I</p>
+                <p class="mt-1 text-[11px] leading-relaxed text-obsidian/70">Axe vertical pur calibré optiquement pour maintenir l’espacement global.</p>
+              </div>
+              <div class="rounded-xl border border-obsidian/10 bg-ivory/40 p-3">
+                <p class="font-mono text-sm font-semibold text-obsidian">R</p>
+                <p class="mt-1 text-[11px] leading-relaxed text-obsidian/70">Bol supérieur précis et jambe oblique élancée apportant du dynamisme.</p>
+              </div>
+              <div class="rounded-xl border border-obsidian/10 bg-ivory/40 p-3">
+                <p class="font-mono text-sm font-semibold text-obsidian">A</p>
+                <p class="mt-1 text-[11px] leading-relaxed text-obsidian/70">Sommet affûté, traverse sobre et assise large assurant l’équilibre final.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Échelle typographique produit & éditoriale -->
+          <div class="lg:col-span-5 rounded-2xl border border-obsidian/12 bg-white p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="border-b border-obsidian/10 pb-4">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-obsidian/50">Hiérarchie Système</span>
+                <h3 class="mt-0.5 text-base font-semibold text-obsidian">Typographie d’interface & d’édition</h3>
+              </div>
+
+              <div class="mt-6 space-y-5">
+                <div class="border-b border-obsidian/10 pb-4">
+                  <span class="font-mono text-[10px] text-obsidian/50">TITRE ÉDITORIAL / INTER MEDIUM</span>
+                  <p class="mt-1 text-2xl font-medium tracking-editorial text-obsidian">
+                    Un seul espace pour tout synchroniser.
+                  </p>
+                </div>
+
+                <div class="border-b border-obsidian/10 pb-4">
+                  <span class="font-mono text-[10px] text-obsidian/50">CORPS DE TEXTE / INTER REGULAR</span>
+                  <p class="mt-1 text-sm leading-relaxed text-obsidian/75">
+                    Conçue pour rester limpide lors de longues sessions de travail, de lecture de synthèses IA ou d’organisation de projets transversaux.
+                  </p>
+                </div>
+
+                <div>
+                  <span class="font-mono text-[10px] text-obsidian/50">DONNÉES, RACCOURCIS & ÉTATS / JETBRAINS MONO</span>
+                  <p class="mt-1 font-mono text-xs text-obsidian/80">
+                    ⌘K Recherche unifiée · 12 sources actives · Sync 0.4s
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 rounded-xl bg-ivory p-3.5 text-[11px] text-obsidian/70 border border-obsidian/10">
+              <strong class="font-medium text-obsidian">Règle d’or :</strong> Toujours composer le logotype UNIRA en capitales espacées avec son symbole dédié, sans déformer les proportions.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5 : PRÉSENTATIONS EN SITUATION RÉELLE (DESKTOP, SMARTPHONE, INTERFACE SAAS) -->
+    <section id="mockups" class="bg-ivory">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+        <div class="max-w-2xl space-y-3">
+          <span class="font-mono text-xs uppercase tracking-widest text-obsidian/50">Déploiement Produit — Étape 04</span>
+          <h2 class="text-3xl font-medium tracking-editorial text-obsidian sm:text-4xl">
+            Exemples d’utilisation en situation réelle
+          </h2>
+          <p class="text-sm leading-relaxed text-obsidian/70 sm:text-base">
+            Validation de la cohérence d’UNIRA sur écran d’ordinateur, sur smartphone et au cœur de son interface SaaS unifiée.
+          </p>
+        </div>
+
+        <!-- 1. PRÉSENTATION SUR ÉCRAN D'ORDINATEUR -->
+        <div class="mt-12 rounded-2xl border border-obsidian/12 bg-white p-4 sm:p-6 lg:p-8">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-mono text-[10px] uppercase tracking-widest text-obsidian/50">01 / Écran d’Ordinateur</span>
+              <h3 class="text-base font-semibold text-obsidian">Landing & Point d’Entrée Web UNIRA</h3>
+            </div>
+            <span class="font-mono text-[11px] text-obsidian/50">DESKTOP · 1440PX VIEWPORT</span>
+          </div>
+
+          <!-- Cadre fenêtre navigateur / application desktop -->
+          <div class="overflow-hidden rounded-xl border border-obsidian/15 bg-obsidian text-ivory">
+            <!-- Barre supérieure sobre -->
+            <div class="flex items-center justify-between border-b border-white/10 bg-[#171A21] px-4 py-2.5">
+              <div class="flex items-center gap-1.5">
+                <span class="h-2.5 w-2.5 rounded-full bg-white/20"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-white/20"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-white/20"></span>
+              </div>
+              <div class="rounded-md bg-white/5 px-3 py-1 font-mono text-[11px] text-silver">
+                unira.app
+              </div>
+              <div class="font-mono text-[10px] text-silver/70">v2.4</div>
+            </div>
+
+            <!-- Contenu interne de l'écran desktop -->
+            <div class="px-6 py-8 sm:px-10 sm:py-12">
+              <div class="flex items-center justify-between border-b border-white/10 pb-5">
+                <div id="desktop-brand-mount" class="flex items-center gap-3"></div>
+                <div class="hidden sm:flex items-center gap-6 text-xs text-silver">
+                  <span>Produit</span>
+                  <span>Intégrations</span>
+                  <span>IA & Automations</span>
+                  <span class="rounded-full bg-ivory px-3.5 py-1.5 font-medium text-obsidian">Accéder à l’espace</span>
+                </div>
+              </div>
+
+              <div class="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+                <div class="lg:col-span-7 space-y-4">
+                  <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-[11px] text-silver">
+                    <span class="h-1.5 w-1.5 rounded-full bg-indigo"></span>
+                    <span>Everything, intelligently connected.</span>
+                  </div>
+                  <h4 class="text-2xl font-medium tracking-editorial text-ivory sm:text-4xl leading-tight">
+                    Toutes vos conversations, tâches et connaissances au même endroit.
+                  </h4>
+                  <p class="max-w-xl text-xs leading-relaxed text-silver sm:text-sm">
+                    UNIRA relie Notion, Slack, Gmail, Outlook, Google Calendar, GitHub, Trello et Jira avec un moteur de recherche transversal et un assistant IA contextuel.
+                  </p>
+                </div>
+
+                <!-- Aperçu minimaliste d'un flux unifié -->
+                <div class="lg:col-span-5 rounded-xl border border-white/10 bg-[#171A21] p-4 space-y-3">
+                  <div class="flex items-center justify-between text-[11px] font-mono text-silver">
+                    <span>FLUX CENTRALISÉ</span>
+                    <span class="text-indigo">EN TEMPS RÉEL</span>
+                  </div>
+                  <div class="rounded-lg border border-white/10 bg-obsidian/70 p-3">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-medium text-ivory">Synthèse sprint & décisions</span>
+                      <span class="font-mono text-[10px] text-silver">Notion + Slack</span>
+                    </div>
+                    <p class="mt-1 text-[11px] text-silver/80">3 actions assignées et 1 revue GitHub prêtes pour validation.</p>
+                  </div>
+                  <div class="rounded-lg border border-white/10 bg-obsidian/70 p-3">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-medium text-ivory">Réunion produit · 14:30</span>
+                      <span class="font-mono text-[10px] text-indigo">Calendar + Gmail</span>
+                    </div>
+                    <p class="mt-1 text-[11px] text-silver/80">Ordre du jour généré automatiquement depuis les fils récents.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 & 3 : PRÉSENTATION SUR SMARTPHONE + INTERFACE SAAS COMPLÈTE -->
+        <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <!-- 2. PRÉSENTATION SUR SMARTPHONE -->
+          <div class="lg:col-span-4 rounded-2xl border border-obsidian/12 bg-white p-6 flex flex-col justify-between">
+            <div>
+              <div class="mb-5">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-obsidian/50">02 / Smartphone</span>
+                <h3 class="text-base font-semibold text-obsidian">Icône Mobile & Vue Nomade</h3>
+              </div>
+
+              <!-- Châssis smartphone épuré -->
+              <div class="mx-auto w-full max-w-[270px] rounded-[2rem] border-2 border-obsidian bg-obsidian p-3.5 text-ivory">
+                <!-- Encoche discrète -->
+                <div class="mx-auto mb-4 h-4 w-20 rounded-full bg-white/10"></div>
+
+                <!-- Écran d'accueil / hub mobile -->
+                <div class="rounded-2xl bg-[#181B22] p-4 space-y-5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-[10px] text-silver">09:41</span>
+                    <span class="font-mono text-[10px] text-silver">5G</span>
+                  </div>
+
+                  <!-- Icône application UNIRA mise en avant -->
+                  <div class="flex flex-col items-center text-center pt-1">
+                    <div id="mobile-home-icon-mount" class="h-16 w-16"></div>
+                    <span class="mt-2 text-xs font-medium tracking-wide text-ivory">UNIRA</span>
+                    <span class="font-mono text-[10px] text-silver/70">Espace Unifié</span>
+                  </div>
+
+                  <!-- Notification unifiée mobile -->
+                  <div class="rounded-xl border border-white/10 bg-obsidian/80 p-3 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="font-mono text-[10px] font-medium text-indigo">PRIORITÉ IA</span>
+                      <span class="font-mono text-[10px] text-silver/60">Maintenant</span>
+                    </div>
+                    <p class="text-xs font-medium text-ivory">2 mentions Slack & 1 ticket Jira urgent</p>
+                    <p class="text-[11px] leading-snug text-silver/75">
+                      Résumé prêt : la mise en production est validée.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Barre inférieure mobile -->
+                <div class="mx-auto mt-4 h-1 w-24 rounded-full bg-white/25"></div>
+              </div>
+            </div>
+
+            <p class="mt-5 text-xs leading-relaxed text-obsidian/65">
+              L’icône mobile conserve une lecture immédiate sur fond sombre ou clair, même dans une grille d’applications dense.
+            </p>
+          </div>
+
+          <!-- 3. PRÉSENTATION DANS UNE INTERFACE SAAS -->
+          <div class="lg:col-span-8 rounded-2xl border border-obsidian/12 bg-white p-6 flex flex-col justify-between">
+            <div>
+              <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="font-mono text-[10px] uppercase tracking-widest text-obsidian/50">03 / Interface SaaS</span>
+                  <h3 class="text-base font-semibold text-obsidian">Workspace Unifié, Recherche & Assistant IA</h3>
+                </div>
+                <span class="rounded-full border border-obsidian/12 bg-ivory px-2.5 py-1 font-mono text-[10px] text-obsidian/70">
+                  APERÇU PRODUIT
+                </span>
+              </div>
+
+              <!-- Interface SaaS complète (Sidebar + Flux Central + Assistant IA) -->
+              <div class="overflow-hidden rounded-xl border border-obsidian/15 bg-ivory">
+                <!-- Barre de recherche transversale supérieure -->
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-obsidian/10 bg-white px-4 py-2.5">
+                  <div class="flex items-center gap-2.5">
+                    <div id="saas-topbar-mark-mount" class="h-5 w-5"></div>
+                    <span class="text-xs font-semibold tracking-[0.18em] text-obsidian">UNIRA</span>
+                  </div>
+
+                  <div class="flex flex-1 max-w-md items-center justify-between rounded-lg border border-obsidian/12 bg-ivory/80 px-3 py-1.5 text-xs text-obsidian/65">
+                    <span>Rechercher dans Notion, Slack, Gmail, GitHub, Jira…</span>
+                    <span class="font-mono text-[10px] text-obsidian/45">⌘K</span>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-obsidian px-2.5 py-1 font-mono text-[10px] text-ivory">
+                      <span class="h-1.5 w-1.5 rounded-full bg-indigo"></span>
+                      IA Active
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Corps de l'application -->
+                <div class="grid grid-cols-1 md:grid-cols-12">
+                  <!-- Colonne gauche : Navigation & Sources -->
+                  <aside class="md:col-span-3 border-b md:border-b-0 md:border-r border-obsidian/10 bg-white/70 p-3.5 space-y-4">
+                    <div>
+                      <p class="px-2 font-mono text-[10px] uppercase tracking-wider text-obsidian/45">Vues</p>
+                      <ul class="mt-1.5 space-y-1 text-xs">
+                        <li class="flex items-center justify-between rounded-lg bg-obsidian px-2.5 py-1.5 font-medium text-ivory">
+                          <span>Boîte Unifiée</span>
+                          <span class="font-mono text-[10px] text-indigo">7</span>
+                        </li>
+                        <li class="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-obsidian/75 hover:bg-obsidian/5">
+                          <span>Messagerie</span>
+                          <span class="font-mono text-[10px] text-obsidian/45">Slack · Mail</span>
+                        </li>
+                        <li class="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-obsidian/75 hover:bg-obsidian/5">
+                          <span>Calendrier</span>
+                          <span class="font-mono text-[10px] text-obsidian/45">3 aujourd’hui</span>
+                        </li>
+                        <li class="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-obsidian/75 hover:bg-obsidian/5">
+                          <span>Automations</span>
+                          <span class="font-mono text-[10px] text-obsidian/45">4 règles</span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div>
+                      <p class="px-2 font-mono text-[10px] uppercase tracking-wider text-obsidian/45">Connecteurs</p>
+                      <div class="mt-1.5 flex flex-wrap gap-1 px-1">
+                        <span class="rounded border border-obsidian/10 bg-white px-2 py-0.5 text-[10px] text-obsidian/75">Notion</span>
+                        <span class="rounded border border-obsidian/10 bg-white px-2 py-0.5 text-[10px] text-obsidian/75">GitHub</span>
+                        <span class="rounded border border-obsidian/10 bg-white px-2 py-0.5 text-[10px] text-obsidian/75">Jira</span>
+                        <span class="rounded border border-obsidian/10 bg-white px-2 py-0.5 text-[10px] text-obsidian/75">Outlook</span>
+                      </div>
+                    </div>
+                  </aside>
+
+                  <!-- Colonne centrale : Centre de notifications & activités -->
+                  <div class="md:col-span-5 border-b md:border-b-0 md:border-r border-obsidian/10 p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                      <h4 class="text-xs font-semibold text-obsidian">Centre de notifications unifié</h4>
+                      <span class="font-mono text-[10px] text-obsidian/50">Filtré</span>
+                    </div>
+
+                    <div class="rounded-lg border border-obsidian/10 bg-white p-3">
+                      <div class="flex items-center justify-between font-mono text-[10px] text-obsidian/55">
+                        <span>GITHUB · PR #184</span>
+                        <span>Il y a 6m</span>
+                      </div>
+                      <p class="mt-1 text-xs font-medium text-obsidian">Nouvelle revue de code sur l’API unifiée</p>
+                    </div>
+
+                    <div class="rounded-lg border border-obsidian/10 bg-white p-3">
+                      <div class="flex items-center justify-between font-mono text-[10px] text-obsidian/55">
+                        <span>NOTION · SPEC Q1</span>
+                        <span>Il y a 24m</span>
+                      </div>
+                      <p class="mt-1 text-xs font-medium text-obsidian">Mise à jour des objectifs produit par Claire</p>
+                    </div>
+
+                    <div class="rounded-lg border border-obsidian/10 bg-white p-3">
+                      <div class="flex items-center justify-between font-mono text-[10px] text-obsidian/55">
+                        <span>JIRA · UNI-402</span>
+                        <span>Il y a 1h</span>
+                      </div>
+                      <p class="mt-1 text-xs font-medium text-obsidian">Tâche déplacée vers « Prêt pour recette »</p>
+                    </div>
+                  </div>
+
+                  <!-- Colonne droite : Assistant IA contextuel -->
+                  <div class="md:col-span-4 bg-white/80 p-4 flex flex-col justify-between space-y-3">
+                    <div>
+                      <div class="flex items-center justify-between border-b border-obsidian/10 pb-2">
+                        <span class="text-xs font-semibold text-obsidian">Assistant UNIRA</span>
+                        <span class="h-2 w-2 rounded-full bg-indigo"></span>
+                      </div>
+
+                      <div class="mt-3 rounded-lg border border-obsidian/10 bg-ivory p-3 text-xs leading-relaxed text-obsidian/80">
+                        « J’ai croisé vos derniers messages Slack, votre boîte Gmail et le ticket UNI-402 : deux points bloquaient la livraison, tous deux résolus ce matin. »
+                      </div>
+                    </div>
+
+                    <div class="rounded-lg border border-obsidian/12 bg-white px-3 py-2 text-[11px] text-obsidian/55 flex items-center justify-between">
+                      <span>Créer une automatisation…</span>
+                      <span class="font-mono text-[10px] text-obsidian">↵</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="mt-5 text-xs leading-relaxed text-obsidian/65">
+              Le symbole UNIRA reste net et lisible à petite taille dans la barre supérieure, tandis que l’accent Indigo signale discrètement la présence de l’assistant et des flux synchronisés.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pied de page éditorial -->
+  <footer class="border-t border-obsidian/10 bg-white/70">
+    <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3">
+        <div id="footer-mark-mount" class="h-5 w-5"></div>
+        <span class="text-xs font-semibold tracking-[0.2em] text-obsidian">UNIRA</span>
+        <span class="text-xs text-obsidian/50">— Everything, intelligently connected.</span>
+      </div>
+      <div class="font-mono text-[11px] text-obsidian/55">
+        Identité de marque vectorielle · Obsidian #111318 · Ivory #F4F2ED · Indigo #8582E9 · Silver #A8AAB5
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * État interactif global de la planche de branding UNIRA.
+     * Permet d'activer/désactiver l'accent Indigo (#8582E9) et la grille de construction.
+     */
+    const brandState = {
+      indigoAccent: true,
+      gridVisible: false,
+    };
+
+    const INDIGO_HEX = '#8582E9';
+    const SILVER_HEX = '#A8AAB5';
+
+    /**
+     * Génère le SVG officiel du symbole UNIRA ("Le Noyau Optique").
+     * Quatre plans géométriques continus convergent autour d'une ouverture centrale
+     * avec une symétrie rotative précise (sans clichés : ni réseau de points, ni globe,
+     * ni cerveau, ni robot, ni nuage, ni cloche, ni boucle infinie générique).
+     *
+     * @param {Object} opts
+     * @param {string} opts.fillColor - Couleur principale du symbole (ex: '#111318', '#FFFFFF', '#000000', '#F4F2ED')
+     * @param {string} [opts.accentColor] - Couleur d'accent pour la lame/facettage distinctif
+     * @param {boolean} [opts.useAccent=true] - Active ou non l'accent Indigo
+     * @param {string} [opts.className='w-full h-full'] - Classes CSS appliquées au <svg>
+     * @param {string} [opts.ariaLabel='Symbole officiel UNIRA'] - Label accessible
+     * @returns {string} Chaîne SVG prête à être injectée ou copiée
+     */
+    function buildUniraSymbolSvg({
+      fillColor = '#111318',
+      accentColor = INDIGO_HEX,
+      useAccent = true,
+      className = 'w-full h-full',
+      ariaLabel = 'Symbole officiel UNIRA',
+    } = {}) {
+      const activeAccent = useAccent && accentColor ? accentColor : fillColor;
+
+      // Chaque plan est un quadrilatère biseauté convergent vers un cœur central (48..72).
+      // La lame supérieure droite (blade 2) peut porter l'accent Indigo ou rester en monochrome pur.
+      return `<svg viewBox="0 0 120 120" width="120" height="120" class="${className}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${ariaLabel}">
+  <!-- Lame 1 : Haut-Gauche (convergence vers le centre) -->
+  <path d="M18 18H66L52 48H18V18Z" fill="${fillColor}" />
+  <!-- Lame 2 : Haut-Droit (facettage distinctif / accent Indigo optionnel) -->
+  <path d="M72 18H102V66L72 52V18Z" fill="${activeAccent}" />
+  <!-- Lame 3 : Bas-Droite -->
+  <path d="M102 72V102H54L68 72H102Z" fill="${fillColor}" />
+  <!-- Lame 4 : Bas-Gauche -->
+  <path d="M48 102H18V54L48 68V102Z" fill="${fillColor}" />
+</svg>`;
+    }
+
+    /**
+     * Génère le logotype personnalisé "UNIRA" en tracés vectoriels sans-serif géométriques.
+     * Chaque lettre (U, N, I, R, A) est dessinée avec précision pour une identité propre
+     * et reproductible en SVG pur.
+     *
+     * @param {Object} opts
+     * @param {string} opts.color - Couleur du texte vectoriel
+     * @param {string} [opts.className='h-6 w-auto'] - Classes CSS
+     * @param {string} [opts.ariaLabel='UNIRA']
+     * @returns {string}
+     */
+    function buildUniraWordmarkSvg({
+      color = '#111318',
+      className = 'h-6 w-auto',
+      ariaLabel = 'UNIRA',
+    } = {}) {
+      // viewBox="0 0 360 56" : 5 lettres espacées géométriquement avec épaisseur de trait constante (6.5)
+      return `<svg viewBox="0 0 360 56" class="${className}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${ariaLabel}">
+  <!-- Lettre U : montants verticaux + courbe inférieure tendue -->
+  <path d="M16 11V33.5C16 40.9558 22.0442 47 29.5 47H33.5C40.9558 47 47 40.9558 47 33.5V11" stroke="${color}" stroke-width="6.5" stroke-linecap="square" />
+
+  <!-- Lettre N : montants + diagonale nette -->
+  <path d="M84 47V11L117 47V11" stroke="${color}" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+
+  <!-- Lettre I : axe vertical pur -->
+  <path d="M162 11V47" stroke="${color}" stroke-width="6.5" stroke-linecap="square" />
+
+  <!-- Lettre R : montant, bol géométrique et jambe oblique -->
+  <path d="M206 47V11H225.5C232.956 11 239 16.5964 239 23.5C239 30.4036 232.956 35 225.5 35H206M224 35L241 47" stroke="${color}" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+
+  <!-- Lettre A : apex géométrique et traverse équilibrée -->
+  <path d="M276 47L295.5 11L315 47M283.5 35H307.5" stroke="${color}" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+</svg>`;
+    }
+
+    /**
+     * Combine le symbole et le logotype UNIRA en composition horizontale ou verticale.
+     */
+    function buildCombinedLogoSvg({
+      layout = 'horizontal',
+      symbolColor = '#111318',
+      textColor = '#111318',
+      accentColor = INDIGO_HEX,
+      useAccent = true,
+      className = 'h-10 w-auto',
+    } = {}) {
+      const activeAccent = useAccent && accentColor ? accentColor : symbolColor;
+
+      // Extraire les paths internes du symbole et du wordmark pour produire un unique SVG propre
+      const symbolInner = `
+        <g transform="translate(0, 0) scale(0.4)">
+          <path d="M18 18H66L52 48H18V18Z" fill="${symbolColor}" />
+          <path d="M72 18H102V66L72 52V18Z" fill="${activeAccent}" />
+          <path d="M102 72V102H54L68 72H102Z" fill="${symbolColor}" />
+          <path d="M48 102H18V54L48 68V102Z" fill="${symbolColor}" />
+        </g>
+      `;
+
+      if (layout === 'vertical') {
+        // viewBox="0 0 180 96" : symbole centré en haut, UNIRA dessous
+        return `<svg viewBox="0 0 180 96" class="${className}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo UNIRA vertical">
+          <g transform="translate(66, 6) scale(0.4)">
+            <path d="M18 18H66L52 48H18V18Z" fill="${symbolColor}" />
+            <path d="M72 18H102V66L72 52V18Z" fill="${activeAccent}" />
+            <path d="M102 72V102H54L68 72H102Z" fill="${symbolColor}" />
+            <path d="M48 102H18V54L48 68V102Z" fill="${symbolColor}" />
+          </g>
+          <g transform="translate(22, 58) scale(0.38)">
+            <path d="M16 11V33.5C16 40.9558 22.0442 47 29.5 47H33.5C40.9558 47 47 40.9558 47 33.5V11" stroke="${textColor}" stroke-width="6.5" stroke-linecap="square" />
+            <path d="M84 47V11L117 47V11" stroke="${textColor}" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M162 11V47" stroke="${textColor}" stroke-width="6.5" stroke-linecap="square" />
+            <path d="M206 47V11H225.5C232.956 11 239 16.5964 239 23.5C239 30.4036 232.956 35 225.5 35H206M224 35L241 47" stroke="${textColor}" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M276 47L295.5 11L315 47M283.5 35H307.5" stroke="${textColor}" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+          </g>
+        </svg>`;
+      }
+
+      // Layout horizontal : viewBox="0 0 210 52"
+      return `<svg viewBox="0 0 210 52" class="${className}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo UNIRA horizontal">
+        <g transform="translate(4, 2) scale(0.4)">
+          <path d="M18 18H66L52 48H18V18Z" fill="${symbolColor}" />
+          <path d="M72 18H102V66L72 52V18Z" fill="${activeAccent}" />
+          <path d="M102 72V102H54L68 72H102Z" fill="${symbolColor}" />
+          <path d="M48 102H18V54L48 68V102Z" fill="${symbolColor}" />
+        </g>
+        <g transform="translate(58, 12) scale(0.56)">
+          <path d="M16 11V33.5C16 40.9558 22.0442 47 29.5 47H33.5C40.9558 47 47 40.9558 47 33.5V11" stroke="${textColor}" stroke-width="6.5" stroke-linecap="square" />
+          <path d="M84 47V11L117 47V11" stroke="${textColor}" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M162 11V47" stroke="${textColor}" stroke-width="6.5" stroke-linecap="square" />
+          <path d="M206 47V11H225.5C232.956 11 239 16.5964 239 23.5C239 30.4036 232.956 35 225.5 35H206M224 35L241 47" stroke="${textColor}" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M276 47L295.5 11L315 47M283.5 35H307.5" stroke="${textColor}" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+        </g>
+      </svg>`;
+    }
+
+    /**
+     * Génère le SVG complet d'une icône d'application mobile (squircle arrondi sans 3D artificielle).
+     */
+    function buildMobileAppIconSvg({
+      bgColor = '#111318',
+      fgColor = '#F4F2ED',
+      accentColor = INDIGO_HEX,
+      useAccent = true,
+      className = 'h-16 w-16',
+    } = {}) {
+      const activeAccent = useAccent && accentColor ? accentColor : fgColor;
+
+      return `<svg viewBox="0 0 120 120" width="120" height="120" class="${className}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Icône d'application mobile UNIRA">
+        <rect x="4" y="4" width="112" height="112" rx="28" fill="${bgColor}" />
+        <g transform="translate(24, 24) scale(0.6)">
+          <path d="M18 18H66L52 48H18V18Z" fill="${fgColor}" />
+          <path d="M72 18H102V66L72 52V18Z" fill="${activeAccent}" />
+          <path d="M102 72V102H54L68 72H102Z" fill="${fgColor}" />
+          <path d="M48 102H18V54L48 68V102Z" fill="${fgColor}" />
+        </g>
+      </svg>`;
+    }
+
+    /**
+     * Définition des 10 variantes obligatoires du système UNIRA.
+     */
+    function getTenVariants() {
+      const useAccent = brandState.indigoAccent;
+
+      return [
+        {
+          id: '01',
+          title: '1. Logo principal',
+          subtitle: 'Symbole + UNIRA',
+          surfaceClass: 'bg-ivory/70 text-obsidian border-obsidian/10',
+          copySvg: () => buildCombinedLogoSvg({ layout: 'horizontal', symbolColor: '#111318', textColor: '#111318', useAccent }),
+          renderPreview: () => buildCombinedLogoSvg({ layout: 'horizontal', symbolColor: '#111318', textColor: '#111318', useAccent, className: 'h-11 w-auto' }),
+        },
+        {
+          id: '02',
+          title: '2. Symbole seul',
+          subtitle: 'Noyau Optique isolé',
+          surfaceClass: 'bg-ivory/70 text-obsidian border-obsidian/10',
+          copySvg: () => buildUniraSymbolSvg({ fillColor: '#111318', useAccent }),
+          renderPreview: () => buildUniraSymbolSvg({ fillColor: '#111318', useAccent, className: 'h-16 w-16' }),
+        },
+        {
+          id: '03',
+          title: '3. Version horizontale',
+          subtitle: 'Alignement en ligne',
+          surfaceClass: 'bg-white text-obsidian border-obsidian/10',
+          copySvg: () => buildCombinedLogoSvg({ layout: 'horizontal', symbolColor: '#111318', textColor: '#111318', useAccent }),
+          renderPreview: () => buildCombinedLogoSvg({ layout: 'horizontal', symbolColor: '#111318', textColor: '#111318', useAccent, className: 'h-9 w-auto' }),
+        },
+        {
+          id: '04',
+          title: '4. Version verticale',
+          subtitle: 'Composition empilée',
+          surfaceClass: 'bg-white text-obsidian border-obsidian/10',
+          copySvg: () => buildCombinedLogoSvg({ layout: 'vertical', symbolColor: '#111318', textColor: '#111318', useAccent }),
+          renderPreview: () => buildCombinedLogoSvg({ layout: 'vertical', symbolColor: '#111318', textColor: '#111318', useAccent, className: 'h-20 w-auto' }),
+        },
+        {
+          id: '05',
+          title: '5. Monochrome noire',
+          subtitle: 'Noir pur #000000',
+          surfaceClass: 'bg-white text-[#000000] border-obsidian/10',
+          copySvg: () => buildCombinedLogoSvg({ layout: 'horizontal', symbolColor: '#000000', textColor: '#000000', useAccent: false }),
+          renderPreview: () => buildCombinedLogoSvg({ layout: 'horizontal', symbolColor: '#000000', textColor: '#000000', useAccent: false, className: 'h-10 w-auto' }),
+        },
+        {
+          id: '06',
+          title: '6. Monochrome blanche',
+          subtitle: 'Blanc pur #FFFFFF',
+          surfaceClass: 'bg-[#000000] text-[#FFFFFF] border-white/15',
+          copySvg: () => buildCombinedLogoSvg({ layout: 'horizontal', symbolColor: '#FFFFFF', textColor: '#FFFFFF', useAccent: false }),
+          renderPreview: () => buildCombinedLogoSvg({ layout: 'horizontal', symbolColor: '#FFFFFF', textColor: '#FFFFFF', useAccent: false, className: 'h-10 w-auto' }),
+        },
+        {
+          id: '07',
+          title: '7. Sur fond clair',
+          subtitle: 'Surface Ivory #F4F2ED',
+          surfaceClass: 'bg-[#F4F2ED] text-[#111318] border-obsidian/15',
+          copySvg: () => buildCombinedLogoSvg({ layout: 'horizontal', symbolColor: '#111318', textColor: '#111318', useAccent }),
+          renderPreview: () => buildCombinedLogoSvg({ layout: 'horizontal', symbolColor: '#111318', textColor: '#111318', useAccent, className: 'h-10 w-auto' }),
+        },
+        {
+          id: '08',
+          title: '8. Sur fond sombre',
+          subtitle: 'Surface Obsidian #111318',
+          surfaceClass: 'bg-[#111318] text-[#F4F2ED] border-obsidian',
+          copySvg: () => buildCombinedLogoSvg({ layout: 'horizontal', symbolColor: '#F4F2ED', textColor: '#F4F2ED', useAccent }),
+          renderPreview: () => buildCombinedLogoSvg({ layout: 'horizontal', symbolColor: '#F4F2ED', textColor: '#F4F2ED', useAccent, className: 'h-10 w-auto' }),
+        },
+        {
+          id: '09',
+          title: '9. Icône app mobile',
+          subtitle: 'Squircle iOS / Android',
+          surfaceClass: 'bg-ivory/70 text-obsidian border-obsidian/10',
+          copySvg: () => buildMobileAppIconSvg({ bgColor: '#111318', fgColor: '#F4F2ED', useAccent }),
+          renderPreview: () => buildMobileAppIconSvg({ bgColor: '#111318', fgColor: '#F4F2ED', useAccent, className: 'h-16 w-16' }),
+        },
+        {
+          id: '10',
+          title: '10. Favicon',
+          subtitle: 'Test réel 32px · 24px · 16px',
+          surfaceClass: 'bg-white text-obsidian border-obsidian/10',
+          copySvg: () => buildUniraSymbolSvg({ fillColor: '#111318', useAccent }),
+          renderPreview: () => `
+            <div class="flex items-center justify-center gap-3">
+              <div class="flex flex-col items-center gap-1">
+                ${buildUniraSymbolSvg({ fillColor: '#111318', useAccent, className: 'h-8 w-8' })}
+                <span class="font-mono text-[9px] text-obsidian/50">32px</span>
+              </div>
+              <div class="flex flex-col items-center gap-1">
+                ${buildUniraSymbolSvg({ fillColor: '#111318', useAccent, className: 'h-6 w-6' })}
+                <span class="font-mono text-[9px] text-obsidian/50">24px</span>
+              </div>
+              <div class="flex flex-col items-center gap-1">
+                ${buildUniraSymbolSvg({ fillColor: '#111318', useAccent, className: 'h-4 w-4' })}
+                <span class="font-mono text-[9px] text-obsidian/50">16px</span>
+              </div>
+            </div>
+          `,
+        },
+      ];
+    }
+
+    /**
+     * Affiche un toast discret en bas à droite.
+     */
+    let toastTimeout = null;
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      const textEl = document.getElementById('toast-text');
+      if (!banner || !textEl) return;
+
+      textEl.textContent = message;
+      banner.classList.remove('opacity-0', 'translate-y-2');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    /**
+     * Copie une chaîne dans le presse-papiers avec fallback sécurisé pour iFrame.
+     */
+    function copyToClipboard(text, successMessage) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+        showToast(successMessage);
+      } catch (err) {
+        fallbackCopy(text);
+        showToast(successMessage);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    function copyHex(hex, name) {
+      copyToClipboard(`${hex}`, `${name} (${hex}) copié`);
+    }
+
+    function copyOfficialSvg() {
+      const svgCode = buildCombinedLogoSvg({
+        layout: 'horizontal',
+        symbolColor: '#111318',
+        textColor: '#111318',
+        useAccent: brandState.indigoAccent,
+      });
+      copyToClipboard(svgCode, 'Code SVG officiel UNIRA copié');
+    }
+
+    /**
+     * Restitue tous les emplacements de marque et de variantes selon l'état courant.
+     */
+    function renderAllBrandElements() {
+      const useAccent = brandState.indigoAccent;
+
+      // 1. Header mark
+      const headerMount = document.getElementById('header-mark-container');
+      if (headerMount) {
+        headerMount.innerHTML = buildUniraSymbolSvg({
+          fillColor: '#111318',
+          useAccent,
+          className: 'h-6 w-6',
+        });
+      }
+
+      // 2. Hero signature card
+      const heroMount = document.getElementById('hero-logo-mount');
+      if (heroMount) {
+        heroMount.innerHTML = buildCombinedLogoSvg({
+          layout: 'vertical',
+          symbolColor: '#111318',
+          textColor: '#111318',
+          useAccent,
+          className: 'h-36 w-auto',
+        });
+      }
+
+      // 3. Direction 03 symbol preview
+      const dir03Mount = document.getElementById('dir03-symbol-mount');
+      if (dir03Mount) {
+        dir03Mount.innerHTML = buildUniraSymbolSvg({
+          fillColor: '#111318',
+          useAccent,
+          className: 'h-20 w-20',
+        });
+      }
+
+      // 4. Spécimen typographique UNIRA
+      const wordmarkMount = document.getElementById('wordmark-specimen-mount');
+      if (wordmarkMount) {
+        wordmarkMount.innerHTML = buildUniraWordmarkSvg({
+          color: '#111318',
+          className: 'h-12 w-full',
+        });
+      }
+
+      // 5. Mockup Desktop
+      const desktopBrandMount = document.getElementById('desktop-brand-mount');
+      if (desktopBrandMount) {
+        desktopBrandMount.innerHTML = buildCombinedLogoSvg({
+          layout: 'horizontal',
+          symbolColor: '#F4F2ED',
+          textColor: '#F4F2ED',
+          useAccent,
+          className: 'h-7 w-auto',
+        });
+      }
+
+      // 6. Mockup Smartphone (icône d'accueil)
+      const mobileHomeMount = document.getElementById('mobile-home-icon-mount');
+      if (mobileHomeMount) {
+        mobileHomeMount.innerHTML = buildMobileAppIconSvg({
+          bgColor: '#F4F2ED',
+          fgColor: '#111318',
+          useAccent,
+          className: 'h-16 w-16',
+        });
+      }
+
+      // 7. Mockup SaaS topbar mark
+      const saasTopbarMount = document.getElementById('saas-topbar-mark-mount');
+      if (saasTopbarMount) {
+        saasTopbarMount.innerHTML = buildUniraSymbolSvg({
+          fillColor: '#111318',
+          useAccent,
+          className: 'h-5 w-5',
+        });
+      }
+
+      // 8. Footer mark
+      const footerMount = document.getElementById('footer-mark-mount');
+      if (footerMount) {
+        footerMount.innerHTML = buildUniraSymbolSvg({
+          fillColor: '#111318',
+          useAccent,
+          className: 'h-5 w-5',
+        });
+      }
+
+      // 9. Mise à jour des formes d'accent dans les cartes Directions 01 & 02
+      document.querySelectorAll('.indigo-accent-shape').forEach((el) => {
+        el.setAttribute('fill', useAccent ? INDIGO_HEX : '#111318');
+      });
+      document.querySelectorAll('.indigo-accent-stroke').forEach((el) => {
+        el.setAttribute('stroke', useAccent ? INDIGO_HEX : SILVER_HEX);
+      });
+
+      // 10. Rendu des 10 variantes
+      renderVariantsGrid();
+    }
+
+    /**
+     * Rend la grille des 10 variantes officielles avec copie SVG au clic.
+     */
+    function renderVariantsGrid() {
+      const grid = document.getElementById('variants-grid');
+      if (!grid) return;
+
+      const variants = getTenVariants();
+      grid.innerHTML = '';
+
+      variants.forEach((variant) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className =
+          'group flex flex-col justify-between rounded-2xl border border-obsidian/12 bg-white p-4 text-left brand-transition hover:border-obsidian/35 focus:outline-none focus:ring-2 focus:ring-indigo/40';
+        card.setAttribute('title', `Copier le SVG — ${variant.title}`);
+
+        card.innerHTML = `
+          <div class="relative flex h-32 w-full items-center justify-center rounded-xl border ${variant.surfaceClass} px-3">
+            <div class="inspectable-grid pointer-events-none absolute inset-0 rounded-xl ${brandState.gridVisible ? 'opacity-100' : 'opacity-0'} brand-transition grid-overlay"></div>
+            <div class="relative z-10 flex items-center justify-center">
+              ${variant.renderPreview()}
+            </div>
+          </div>
+          <div class="mt-3.5 flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-semibold text-obsidian">${variant.title}</h3>
+              <p class="mt-0.5 font-mono text-[10px] text-obsidian/55">${variant.subtitle}</p>
+            </div>
+            <span class="rounded border border-obsidian/10 bg-ivory px-1.5 py-0.5 font-mono text-[10px] text-obsidian/70 group-hover:bg-obsidian group-hover:text-ivory brand-transition">
+              SVG
+            </span>
+          </div>
+        `;
+
+        card.addEventListener('click', () => {
+          copyToClipboard(variant.copySvg(), `SVG copié : ${variant.title}`);
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    /**
+     * Synchronise l'apparence des boutons d'inspection (Accent Indigo & Grille).
+     */
+    function syncInspectorControls() {
+      const accentBtn = document.getElementById('toggle-accent-btn');
+      const accentDot = document.getElementById('accent-dot');
+      const accentLabel = document.getElementById('accent-status-label');
+      const gridBtn = document.getElementById('toggle-grid-btn');
+
+      if (accentBtn && accentDot && accentLabel) {
+        accentBtn.setAttribute('aria-pressed', String(brandState.indigoAccent));
+        accentLabel.textContent = brandState.indigoAccent ? 'Actif' : 'Désactivé';
+        accentDot.style.backgroundColor = brandState.indigoAccent ? INDIGO_HEX : SILVER_HEX;
+      }
+
+      if (gridBtn) {
+        gridBtn.setAttribute('aria-pressed', String(brandState.gridVisible));
+        gridBtn.classList.toggle('bg-obsidian', brandState.gridVisible);
+        gridBtn.classList.toggle('text-ivory', brandState.gridVisible);
+        gridBtn.classList.toggle('bg-white', !brandState.gridVisible);
+        gridBtn.classList.toggle('text-obsidian', !brandState.gridVisible);
+      }
+
+      document.querySelectorAll('.inspectable-grid').forEach((overlay) => {
+        overlay.classList.toggle('opacity-100', brandState.gridVisible);
+        overlay.classList.toggle('opacity-0', !brandState.gridVisible);
+      });
+    }
+
+    // Initialisation au chargement du document
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAllBrandElements();
+      syncInspectorControls();
+
+      const accentBtn = document.getElementById('toggle-accent-btn');
+      if (accentBtn) {
+        accentBtn.addEventListener('click', () => {
+          brandState.indigoAccent = !brandState.indigoAccent;
+          syncInspectorControls();
+          renderAllBrandElements();
+          showToast(
+            brandState.indigoAccent
+              ? 'Accent Indigo (#8582E9) activé'
+              : 'Mode monochrome strict activé'
+          );
+        });
+      }
+
+      const gridBtn = document.getElementById('toggle-grid-btn');
+      if (gridBtn) {
+        gridBtn.addEventListener('click', () => {
+          brandState.gridVisible = !brandState.gridVisible;
+          syncInspectorControls();
+          showToast(
+            brandState.gridVisible
+              ? 'Grille de construction affichée'
+              : 'Grille de construction masquée'
+          );
+        });
+      }
+    });
+  </script>
+</body>
+</html>

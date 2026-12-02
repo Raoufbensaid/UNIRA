@@ -1,0 +1,58 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+env: { EXPO_NO_TELEMETRY: "1", NEXT_TELEMETRY_DISABLED: "1", TURBO_TELEMETRY_DISABLED: "1" }
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: unira, POSTGRES_PASSWORD: ci, POSTGRES_DB: unira }
+        ports: ["5544:5432"]
+        options: --health-cmd "pg_isready -U unira" --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6380:6379"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Environnement jetable
+        run: |
+          node scripts/setup-env.mjs
+          sed -i 's#^DATABASE_URL=.*#DATABASE_URL=postgresql://unira:ci@127.0.0.1:5544/unira#' .env
+          PGPASSWORD=ci createdb -h 127.0.0.1 -p 5544 -U unira unira_test
+      - run: pnpm db:generate && pnpm db:deploy
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Parcours de bout en bout
+        run: |
+          pnpm --filter @unira/web exec playwright install --with-deps chromium
+          (cd apps/api && node --env-file=../../.env dist/main.js > ../../api.log 2>&1 &)
+          (cd apps/worker && node --env-file=../../.env dist/main.js > ../../worker.log 2>&1 &)
+          (pnpm --filter @unira/web start > web.log 2>&1 &)
+          timeout 60 sh -c 'until curl -sf localhost:4000/api/health && curl -sf localhost:3000/login -o /dev/null; do sleep 1; done'
+          pnpm test:e2e
+      - name: Bundles mobiles
+        run: pnpm --filter @unira/mobile run export
+        env: { EXPO_PUBLIC_API_URL: "https://api.example.com" }
+      - run: pnpm audit --prod --audit-level critical
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: traces, path: "*.log\napps/web/test-results" }
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: for t in api worker migrate web; do docker build --target $t -t unira-$t .; done

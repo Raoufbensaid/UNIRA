@@ -1,0 +1,29 @@
+{
+  "name": "unira",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.26.1",
+  "engines": { "node": ">=24.7" },
+  "scripts": {
+    "services": "node scripts/services.mjs start",
+    "services:stop": "node scripts/services.mjs stop",
+    "setup": "node scripts/setup-env.mjs && pnpm brand:build && node scripts/services.mjs start && pnpm db:generate && pnpm db:deploy",
+    "brand:build": "pnpm --filter @unira/brand build:assets",
+    "db:generate": "pnpm --filter @unira/database generate",
+    "db:migrate": "pnpm --filter @unira/database migrate",
+    "db:deploy": "pnpm --filter @unira/database run deploy",
+    "dev": "turbo run dev --filter=@unira/api --filter=@unira/worker --filter=@unira/web",
+    "dev:mobile": "pnpm --filter @unira/mobile start",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test --concurrency=1",
+    "test:e2e": "pnpm --filter @unira/web test:e2e"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.23.15",
+    "turbo": "^2.11.13",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

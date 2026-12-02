@@ -1,0 +1,35 @@
+{
+  "skillOverrides": {
+    "ui-ux-pro-max": "off",
+    "design": "off",
+    "design-system": "off",
+    "ui-styling": "off",
+    "brand": "off",
+    "banner-design": "off",
+    "slides": "off"
+  },
+  "enabledPlugins": {
+    "expo@expo-plugins": true,
+    "static-analysis@trailofbits": true,
+    "sharp-edges@trailofbits": true,
+    "supply-chain-risk-auditor@trailofbits": true,
+    "differential-review@trailofbits": true,
+    "variant-analysis@trailofbits": true,
+    "property-based-testing@trailofbits": true,
+    "insecure-defaults@trailofbits": true
+  },
+  "extraKnownMarketplaces": {
+    "expo-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "expo/skills"
+      }
+    },
+    "trailofbits": {
+      "source": {
+        "source": "github",
+        "repo": "trailofbits/skills"
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@unira/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=../../.env src/main.ts",
+    "build": "tsup",
+    "start": "node --env-file-if-exists=../../.env dist/main.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": { "@unira/engine": "workspace:*", "bullmq": "^6.7.0" },
+  "devDependencies": { "tsup": "^9.0.0" }
+}

@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+# Expo / Metro résout mieux les modules natifs avec une arborescence à plat.
+nodeLinker: hoisted
+onlyBuiltDependencies:
+  - "@prisma/engines"
+  - prisma
+  - esbuild
+  - sharp

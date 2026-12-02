@@ -1,0 +1,546 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── Identité et organisations ─────────────
+
+model User {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  email           String    @unique // toujours en minuscules
+  name            String
+  passwordHash    String
+  emailVerifiedAt DateTime?
+  timezone        String    @default("Europe/Paris")
+  theme           String    @default("system")
+  // Préférences validées par zod (dashboard, notifications)
+  preferences     Json      @default("{}")
+  aiConsentAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sessions      Session[]
+  tokens        VerificationToken[]
+  memberships   OrganizationMember[]
+  integrations  Integration[]
+  pushTokens    PushToken[]
+  tasksAssigned Task[]               @relation("assignee")
+  tasksCreated  Task[]               @relation("creator")
+  notifications Notification[]
+  automations   Automation[]
+  conversations AIConversation[]
+}
+
+model Session {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  userId     String   @db.Uuid
+  tokenHash  String   @unique
+  userAgent  String?
+  ip         String?
+  client     String   @default("web") // web | mobile
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  expiresAt  DateTime
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
+  purpose   String // verify-email | reset-password
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+}
+
+model PushToken {
+  token     String   @id
+  userId    String   @db.Uuid
+  platform  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Organization {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  name          String
+  // Durée de conservation des contenus synchronisés
+  retentionDays Int      @default(365)
+  aiEnabled     Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  members       OrganizationMember[]
+  invitations   Invitation[]
+  integrations  Integration[]
+  tasks         Task[]
+  notifications Notification[]
+  automations   Automation[]
+  conversations AIConversation[]
+  aiUsage       AIUsage[]
+  subscription  Subscription?
+  invoices      Invoice[]
+  auditLogs     AuditLog[]
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  MEMBER
+  GUEST
+}
+
+// Les permissions de chaque rôle sont définies dans @unira/permissions (code versionné et testé).
+model OrganizationMember {
+  organizationId String       @db.Uuid
+  userId         String       @db.Uuid
+  role           Role         @default(MEMBER)
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, userId])
+  @@index([userId])
+}
+
+model Invitation {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @db.Uuid
+  email          String
+  role           Role         @default(MEMBER)
+  tokenHash      String       @unique
+  invitedById    String       @db.Uuid
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, email])
+}
+
+// ───────────── Intégrations et synchronisation ─────────────
+
+enum IntegrationStatus {
+  CONNECTED
+  NEEDS_REAUTH
+  ERROR
+}
+
+model Integration {
+  id                String            @id @default(uuid(7)) @db.Uuid
+  organizationId    String            @db.Uuid
+  userId            String            @db.Uuid
+  provider          String
+  externalAccountId String
+  accountLabel      String
+  scopes            String[]
+  status            IntegrationStatus @default(CONNECTED)
+  lastError         String?
+  lastSyncAt        DateTime?
+  nextSyncAt        DateTime          @default(now())
+  // Données propres au fournisseur, sans secret (cloudId, teamId…)
+  metadata          Json              @default("{}")
+  createdAt         DateTime          @default(now())
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token        EncryptedToken?
+  cursors      SyncCursor[]
+  jobs         SyncJob[]
+  events       UnifiedEvent[]
+  emails       Email[]
+  messages     Message[]
+  calendar     CalendarEvent[]
+  documents    DocumentReference[]
+  search       SearchDocument[]
+
+  @@unique([organizationId, userId, provider, externalAccountId])
+  @@index([status, nextSyncAt])
+}
+
+// AES-256-GCM, lié à l'intégration par données additionnelles authentifiées
+model EncryptedToken {
+  integrationId String      @id @db.Uuid
+  accessToken   String
+  refreshToken  String?
+  expiresAt     DateTime?
+  updatedAt     DateTime    @updatedAt
+  integration   Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+}
+
+// État OAuth à usage unique, lié à la session qui a lancé la connexion
+model OAuthState {
+  stateHash      String   @id
+  provider       String
+  userId         String   @db.Uuid
+  organizationId String   @db.Uuid
+  sessionId      String   @db.Uuid
+  codeVerifier   String // chiffré
+  expiresAt      DateTime
+}
+
+model SyncCursor {
+  integrationId String      @db.Uuid
+  stream        String
+  cursor        String
+  updatedAt     DateTime    @updatedAt
+  integration   Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+
+  @@id([integrationId, stream])
+}
+
+model SyncJob {
+  id            String      @id @default(uuid(7)) @db.Uuid
+  integrationId String      @db.Uuid
+  status        String // running | done | failed
+  reason        String
+  itemsSynced   Int         @default(0)
+  error         String?
+  startedAt     DateTime    @default(now())
+  finishedAt    DateTime?
+  integration   Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+
+  @@index([integrationId, startedAt(sort: Desc)])
+}
+
+model WebhookDelivery {
+  id         String   @id // fournisseur:identifiant de livraison
+  receivedAt DateTime @default(now())
+
+  @@index([receivedAt])
+}
+
+// ───────────── Contenus unifiés (privés à userId) ─────────────
+
+model UnifiedEvent {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  organizationId String      @db.Uuid
+  userId         String      @db.Uuid
+  integrationId  String      @db.Uuid
+  provider       String
+  externalId     String
+  kind           String // email | message | mention | calendar | document | pull_request | issue | comment
+  title          String
+  snippet        String      @default("")
+  actor          String      @default("")
+  url            String?
+  occurredAt     DateTime
+  // Clé commune à un même fait vu par plusieurs sources
+  dedupeKey      String?
+  duplicate      Boolean     @default(false)
+  read           Boolean     @default(false)
+  important      Boolean     @default(false)
+  starred        Boolean     @default(false)
+  archived       Boolean     @default(false)
+  // Enregistrement détaillé lié
+  refType        String?
+  refId          String?     @db.Uuid
+  createdAt      DateTime    @default(now())
+  integration    Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+
+  @@unique([integrationId, externalId])
+  @@index([organizationId, userId, archived, occurredAt(sort: Desc)])
+  @@index([organizationId, userId, dedupeKey])
+}
+
+model Email {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  organizationId String      @db.Uuid
+  userId         String      @db.Uuid
+  integrationId  String      @db.Uuid
+  externalId     String
+  threadId       String
+  messageId      String? // en-tête Message-ID
+  fromName       String      @default("")
+  fromEmail      String      @default("")
+  to             String[]
+  cc             String[]
+  subject        String      @default("")
+  snippet        String      @default("")
+  bodyText       String      @default("")
+  // HTML non fiable : affiché uniquement en iframe sandboxée
+  bodyHtml       String?
+  labels         String[]
+  attachments    Json        @default("[]")
+  url            String?
+  read           Boolean     @default(false)
+  starred        Boolean     @default(false)
+  archived       Boolean     @default(false)
+  draft          Boolean     @default(false)
+  sentAt         DateTime
+  integration    Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+
+  @@unique([integrationId, externalId])
+  @@index([organizationId, userId, archived, sentAt(sort: Desc)])
+  @@index([integrationId, threadId])
+}
+
+model Message {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  organizationId String      @db.Uuid
+  userId         String      @db.Uuid
+  integrationId  String      @db.Uuid
+  externalId     String
+  channelId      String
+  channelName    String
+  channelKind    String      @default("channel") // channel | direct
+  threadId       String?
+  author         String      @default("")
+  text           String
+  mentionsMe     Boolean     @default(false)
+  files          Json        @default("[]")
+  url            String?
+  sentAt         DateTime
+  integration    Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+
+  @@unique([integrationId, externalId])
+  @@index([organizationId, userId, channelId, sentAt(sort: Desc)])
+}
+
+model CalendarEvent {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  organizationId String      @db.Uuid
+  userId         String      @db.Uuid
+  integrationId  String      @db.Uuid
+  externalId     String
+  calendarId     String
+  iCalUid        String?
+  title          String
+  description    String      @default("")
+  location       String      @default("")
+  startsAt       DateTime
+  endsAt         DateTime
+  allDay         Boolean     @default(false)
+  timezone       String?
+  attendees      Json        @default("[]")
+  meetingUrl     String?
+  url            String?
+  reminderMin    Int?
+  canEdit        Boolean     @default(false)
+  integration    Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+
+  @@unique([integrationId, externalId])
+  @@index([organizationId, userId, startsAt])
+}
+
+model DocumentReference {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  organizationId String      @db.Uuid
+  userId         String      @db.Uuid
+  integrationId  String      @db.Uuid
+  externalId     String
+  kind           String // page | database | file | pull_request | issue | card
+  title          String
+  excerpt        String      @default("")
+  container      String      @default("")
+  status         String?
+  author         String      @default("")
+  url            String
+  updatedAt      DateTime
+  integration    Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+
+  @@unique([integrationId, externalId])
+  @@index([organizationId, userId, updatedAt(sort: Desc)])
+}
+
+// Index de recherche. tsv est une colonne générée, définie dans la migration SQL.
+model SearchDocument {
+  id             String                   @id @default(uuid(7)) @db.Uuid
+  organizationId String                   @db.Uuid
+  userId         String                   @db.Uuid
+  integrationId  String                   @db.Uuid
+  provider       String
+  refType        String
+  refId          String                   @db.Uuid
+  title          String
+  body           String
+  author         String                   @default("")
+  url            String?
+  occurredAt     DateTime
+  embedding      Float[]                  @db.Real
+  embeddingModel String?
+  tsv            Unsupported("tsvector")? @default(dbgenerated())
+  integration    Integration              @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+
+  @@unique([refType, refId])
+  @@index([organizationId, userId, occurredAt(sort: Desc)])
+  @@index([tsv], type: Gin)
+}
+
+// ───────────── Travail ─────────────
+
+model Task {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @db.Uuid
+  creatorId      String       @db.Uuid
+  assigneeId     String?      @db.Uuid
+  title          String
+  notes          String       @default("")
+  priority       Int          @default(2) // 1 haute, 2 normale, 3 basse
+  dueAt          DateTime?
+  doneAt         DateTime?
+  sourceUrl      String?
+  sourceLabel    String?
+  // Idempotence des tâches créées par automatisation
+  dedupeKey      String?
+  deletedAt      DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  creator        User         @relation("creator", fields: [creatorId], references: [id], onDelete: Cascade)
+  assignee       User?        @relation("assignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, dedupeKey])
+  @@index([organizationId, assigneeId, doneAt, dueAt])
+}
+
+model Notification {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @db.Uuid
+  userId         String       @db.Uuid
+  title          String
+  body           String       @default("")
+  link           String?
+  readAt         DateTime?
+  dedupeKey      String?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dedupeKey])
+  @@index([organizationId, userId, createdAt(sort: Desc)])
+}
+
+// ───────────── Automatisations ─────────────
+
+model Automation {
+  id             String                @id @default(uuid(7)) @db.Uuid
+  organizationId String                @db.Uuid
+  userId         String                @db.Uuid
+  name           String
+  enabled        Boolean               @default(true)
+  // Définition validée par zod : déclencheur, conditions, actions
+  trigger        Json
+  conditions     Json                  @default("[]")
+  actions        Json
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  executions     AutomationExecution[]
+
+  @@index([organizationId, userId, enabled])
+}
+
+model AutomationExecution {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  automationId String     @db.Uuid
+  // Une seule exécution par fait déclencheur
+  triggerKey   String
+  status       String // running | done | failed
+  subject      String
+  log          Json       @default("[]")
+  attempts     Int        @default(0)
+  error        String?
+  startedAt    DateTime   @default(now())
+  finishedAt   DateTime?
+  automation   Automation @relation(fields: [automationId], references: [id], onDelete: Cascade)
+
+  @@unique([automationId, triggerKey])
+  @@index([automationId, startedAt(sort: Desc)])
+}
+
+// ───────────── IA ─────────────
+
+model AIConversation {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @db.Uuid
+  userId         String       @db.Uuid
+  title          String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages       AIMessage[]
+
+  @@index([organizationId, userId, updatedAt(sort: Desc)])
+}
+
+model AIMessage {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  conversationId String         @db.Uuid
+  role           String // user | assistant
+  content        String
+  sources        Json           @default("[]")
+  createdAt      DateTime       @default(now())
+  conversation   AIConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}
+
+model AIUsage {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @db.Uuid
+  userId         String       @db.Uuid
+  purpose        String
+  model          String
+  inputTokens    Int
+  outputTokens   Int
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+}
+
+// ───────────── Facturation et audit ─────────────
+
+model Subscription {
+  organizationId       String       @id @db.Uuid
+  plan                 String       @default("free")
+  status               String       @default("active")
+  stripeCustomerId     String?      @unique
+  stripeSubscriptionId String?      @unique
+  seats                Int          @default(1)
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean      @default(false)
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model Invoice {
+  id             String       @id // identifiant Stripe
+  organizationId String       @db.Uuid
+  number         String?
+  amountDue      Int
+  currency       String
+  status         String
+  hostedUrl      String?
+  issuedAt       DateTime
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, issuedAt(sort: Desc)])
+}
+
+model AuditLog {
+  id             String        @id @default(uuid(7)) @db.Uuid
+  organizationId String?       @db.Uuid
+  actorId        String?       @db.Uuid
+  action         String
+  target         String?
+  metadata       Json          @default("{}")
+  ip             String?
+  createdAt      DateTime      @default(now())
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt(sort: Desc)])
+}

@@ -1,0 +1,17 @@
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/.expo
+**/.data
+**/*.log
+**/.env
+deploy/production.env
+**/.env.*
+!**/.env.example
+.git
+.claude
+docs
+apps/mobile/assets
+apps/web/test-results
+apps/web/playwright-report

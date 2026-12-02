@@ -1,0 +1,15 @@
+node_modules
+.next
+.expo
+dist
+.turbo
+.data
+.env
+deploy/production.env
+deploy/.env
+*.log
+*.tsbuildinfo
+packages/database/src/generated
+playwright-report
+test-results
+.claude/settings.local.json

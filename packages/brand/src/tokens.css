@@ -1,0 +1,41 @@
+/* Généré par scripts/build-assets.ts : modifier src/index.ts. */
+:root {
+  color-scheme: light;
+  --u-canvas: #F4F2ED;
+  --u-surface: #FFFFFF;
+  --u-raised: #FBFAF7;
+  --u-hover: #ECE9E2;
+  --u-text: #111318;
+  --u-muted: #5A5C66;
+  --u-faint: #6C6E78;
+  --u-line: #DEDCD6;
+  --u-line-strong: #A8AAB5;
+  --u-accent: #8582E9;
+  --u-accent-text: #524EBF;
+  --u-accent-soft: #E9E8F8;
+  --u-inverse: #111318;
+  --u-inverse-text: #F4F2ED;
+  --u-danger: #A8322D;
+  --u-success: #22704A;
+  --u-warning: #8A5A00;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --u-canvas: #111318;
+  --u-surface: #171A21;
+  --u-raised: #1C1F27;
+  --u-hover: #232731;
+  --u-text: #F4F2ED;
+  --u-muted: #A8AAB5;
+  --u-faint: #8E909C;
+  --u-line: #2A2D36;
+  --u-line-strong: #4A4D59;
+  --u-accent: #8582E9;
+  --u-accent-text: #A9A7F2;
+  --u-accent-soft: #25263F;
+  --u-inverse: #F4F2ED;
+  --u-inverse-text: #111318;
+  --u-danger: #F0918B;
+  --u-success: #7CCBA1;
+  --u-warning: #E2B765;
+}

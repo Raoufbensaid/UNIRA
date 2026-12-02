@@ -1,0 +1,7 @@
+# Une seule origine publique : les cookies restent SameSite et le WebSocket suit la même adresse.
+{$UNIRA_DOMAIN} {
+	encode zstd gzip
+	@api path /api/* /ws
+	reverse_proxy @api api:4000
+	reverse_proxy web:3000
+}

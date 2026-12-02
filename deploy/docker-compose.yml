@@ -1,0 +1,41 @@
+# Exemple sur un serveur. Voir docs/deployment/README.md avant usage.
+x-env: &env
+  env_file: ./production.env
+  restart: unless-stopped
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: unira, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD}", POSTGRES_DB: unira }
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "unira"], interval: 5s, retries: 20 }
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    volumes: [redis:/data]
+  migrate:
+    build: { context: .., target: migrate }
+    env_file: ./production.env
+    depends_on: { postgres: { condition: service_healthy } }
+  api:
+    <<: *env
+    build: { context: .., target: api }
+    depends_on: { migrate: { condition: service_completed_successfully }, redis: { condition: service_started } }
+  worker:
+    <<: *env
+    build: { context: .., target: worker }
+    depends_on: { migrate: { condition: service_completed_successfully }, redis: { condition: service_started } }
+  web:
+    restart: unless-stopped
+    build: { context: .., target: web }
+    environment: { WS_ORIGIN: "wss://${UNIRA_DOMAIN:?définir UNIRA_DOMAIN}" }
+    depends_on: [api]
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { UNIRA_DOMAIN: "${UNIRA_DOMAIN}" }
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    depends_on: [api, web]
+volumes: { pg: {}, redis: {}, caddy: {} }

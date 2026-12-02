@@ -1,0 +1,2989 @@
+{
+ "openapi": "3.0.0",
+ "paths": {
+  "/api/auth/register": {
+   "post": {
+    "operationId": "AccountsController_register",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+         },
+         "email": {
+          "type": "string",
+          "maxLength": 254,
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+         },
+         "password": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 200
+         },
+         "organizationName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+         },
+         "invitation": {
+          "type": "string",
+          "maxLength": 100
+         }
+        },
+        "required": [
+         "name",
+         "email",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Compte"
+    ]
+   }
+  },
+  "/api/auth/login": {
+   "post": {
+    "operationId": "AccountsController_login",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "maxLength": 254,
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+         },
+         "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "client": {
+          "default": "web",
+          "type": "string",
+          "enum": [
+           "web",
+           "mobile"
+          ]
+         }
+        },
+        "required": [
+         "email",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Compte"
+    ]
+   }
+  },
+  "/api/auth/logout": {
+   "post": {
+    "operationId": "AccountsController_logout",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Compte"
+    ]
+   }
+  },
+  "/api/auth/verify": {
+   "post": {
+    "operationId": "AccountsController_verify",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 100
+         }
+        },
+        "required": [
+         "token"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Compte"
+    ]
+   }
+  },
+  "/api/auth/resend": {
+   "post": {
+    "operationId": "AccountsController_resend",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Compte"
+    ]
+   }
+  },
+  "/api/auth/forgot": {
+   "post": {
+    "operationId": "AccountsController_forgot",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "maxLength": 254,
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+         }
+        },
+        "required": [
+         "email"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Compte"
+    ]
+   }
+  },
+  "/api/auth/reset": {
+   "post": {
+    "operationId": "AccountsController_reset",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 100
+         },
+         "password": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "token",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Compte"
+    ]
+   }
+  },
+  "/api/auth/me": {
+   "get": {
+    "operationId": "AccountsController_me",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Compte"
+    ]
+   },
+   "patch": {
+    "operationId": "AccountsController_update",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+         },
+         "timezone": {
+          "type": "string"
+         },
+         "theme": {
+          "type": "string",
+          "enum": [
+           "system",
+           "light",
+           "dark"
+          ]
+         },
+         "preferences": {
+          "type": "object",
+          "properties": {
+           "widgets": {
+            "default": [
+             {
+              "id": "summary",
+              "visible": true
+             },
+             {
+              "id": "priorities",
+              "visible": true
+             },
+             {
+              "id": "events",
+              "visible": true
+             },
+             {
+              "id": "inbox",
+              "visible": true
+             },
+             {
+              "id": "emails",
+              "visible": true
+             },
+             {
+              "id": "messages",
+              "visible": true
+             },
+             {
+              "id": "sources",
+              "visible": true
+             }
+            ],
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string",
+               "enum": [
+                "summary",
+                "priorities",
+                "events",
+                "inbox",
+                "emails",
+                "messages",
+                "sources"
+               ]
+              },
+              "visible": {
+               "type": "boolean"
+              }
+             },
+             "required": [
+              "id",
+              "visible"
+             ]
+            }
+           },
+           "range": {
+            "default": "day",
+            "type": "string",
+            "enum": [
+             "day",
+             "week"
+            ]
+           },
+           "notifyMentions": {
+            "default": true,
+            "type": "boolean"
+           },
+           "notifyImportant": {
+            "default": true,
+            "type": "boolean"
+           },
+           "notifyPush": {
+            "default": true,
+            "type": "boolean"
+           }
+          }
+         },
+         "aiConsent": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Compte"
+    ]
+   },
+   "delete": {
+    "operationId": "AccountsController_remove",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Compte"
+    ]
+   }
+  },
+  "/api/auth/password": {
+   "post": {
+    "operationId": "AccountsController_password",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "current": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "password": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "current",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Compte"
+    ]
+   }
+  },
+  "/api/auth/sessions": {
+   "get": {
+    "operationId": "AccountsController_sessions",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Compte"
+    ]
+   }
+  },
+  "/api/auth/sessions/{id}": {
+   "delete": {
+    "operationId": "AccountsController_revoke",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Compte"
+    ]
+   }
+  },
+  "/api/auth/push": {
+   "post": {
+    "operationId": "AccountsController_push",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^Expo(nent)?PushToken\\[.+\\]$"
+         },
+         "platform": {
+          "type": "string",
+          "enum": [
+           "ios",
+           "android"
+          ]
+         }
+        },
+        "required": [
+         "token",
+         "platform"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Compte"
+    ]
+   },
+   "delete": {
+    "operationId": "AccountsController_unpush",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^Expo(nent)?PushToken\\[.+\\]$"
+         }
+        },
+        "required": [
+         "token"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Compte"
+    ]
+   }
+  },
+  "/api/auth/ws-ticket": {
+   "post": {
+    "operationId": "AccountsController_ticket",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Compte"
+    ]
+   }
+  },
+  "/api/auth/export": {
+   "get": {
+    "operationId": "AccountsController_export",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Compte"
+    ]
+   }
+  },
+  "/api/org": {
+   "post": {
+    "operationId": "OrganizationsController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Organisation"
+    ]
+   },
+   "patch": {
+    "operationId": "OrganizationsController_update",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+         },
+         "retentionDays": {
+          "type": "integer",
+          "minimum": 7,
+          "maximum": 3650
+         },
+         "aiEnabled": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Organisation"
+    ]
+   },
+   "delete": {
+    "operationId": "OrganizationsController_remove",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Organisation"
+    ]
+   }
+  },
+  "/api/org/members": {
+   "get": {
+    "operationId": "OrganizationsController_members",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Organisation"
+    ]
+   }
+  },
+  "/api/org/invitations": {
+   "post": {
+    "operationId": "OrganizationsController_invite",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "maxLength": 254,
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+         },
+         "role": {
+          "default": "MEMBER",
+          "type": "string",
+          "enum": [
+           "ADMIN",
+           "MEMBER",
+           "GUEST"
+          ]
+         }
+        },
+        "required": [
+         "email"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Organisation"
+    ]
+   }
+  },
+  "/api/org/invitations/{id}": {
+   "delete": {
+    "operationId": "OrganizationsController_uninvite",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Organisation"
+    ]
+   }
+  },
+  "/api/org/invitations/accept": {
+   "post": {
+    "operationId": "OrganizationsController_accept",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 100
+         }
+        },
+        "required": [
+         "token"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Organisation"
+    ]
+   }
+  },
+  "/api/org/members/{id}": {
+   "patch": {
+    "operationId": "OrganizationsController_role",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "role": {
+          "type": "string",
+          "enum": [
+           "OWNER",
+           "ADMIN",
+           "MEMBER",
+           "GUEST"
+          ]
+         }
+        },
+        "required": [
+         "role"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Organisation"
+    ]
+   },
+   "delete": {
+    "operationId": "OrganizationsController_kick",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Organisation"
+    ]
+   }
+  },
+  "/api/org/audit": {
+   "get": {
+    "operationId": "OrganizationsController_audit",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Organisation"
+    ]
+   }
+  },
+  "/api/integrations/catalog": {
+   "get": {
+    "operationId": "IntegrationsController_catalog",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Intégrations"
+    ]
+   }
+  },
+  "/api/integrations": {
+   "get": {
+    "operationId": "IntegrationsController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Intégrations"
+    ]
+   }
+  },
+  "/api/integrations/{id}/jobs": {
+   "get": {
+    "operationId": "IntegrationsController_jobs",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Intégrations"
+    ]
+   }
+  },
+  "/api/integrations/connect": {
+   "post": {
+    "operationId": "IntegrationsController_connect",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "provider": {
+          "type": "string",
+          "maxLength": 40
+         }
+        },
+        "required": [
+         "provider"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Intégrations"
+    ]
+   }
+  },
+  "/api/integrations/callback": {
+   "get": {
+    "operationId": "IntegrationsController_callback",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Intégrations"
+    ]
+   }
+  },
+  "/api/integrations/complete": {
+   "post": {
+    "operationId": "IntegrationsController_complete",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "state": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 100
+         },
+         "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+         }
+        },
+        "required": [
+         "state",
+         "code"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Intégrations"
+    ]
+   }
+  },
+  "/api/integrations/{id}/sync": {
+   "post": {
+    "operationId": "IntegrationsController_sync",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Intégrations"
+    ]
+   }
+  },
+  "/api/integrations/{id}": {
+   "delete": {
+    "operationId": "IntegrationsController_remove",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Intégrations"
+    ]
+   }
+  },
+  "/api/dashboard": {
+   "get": {
+    "operationId": "DashboardController_get",
+    "parameters": [
+     {
+      "name": "from",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      }
+     },
+     {
+      "name": "to",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Tableau de bord"
+    ]
+   }
+  },
+  "/api/inbox": {
+   "get": {
+    "operationId": "InboxController_list",
+    "parameters": [
+     {
+      "name": "cursor",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 40,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "view",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "all",
+       "type": "string",
+       "enum": [
+        "all",
+        "unread",
+        "important",
+        "starred",
+        "archived"
+       ]
+      }
+     },
+     {
+      "name": "provider",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 40
+      }
+     },
+     {
+      "name": "kind",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "email",
+        "message",
+        "mention",
+        "calendar",
+        "document",
+        "pull_request",
+        "issue",
+        "comment"
+       ]
+      }
+     },
+     {
+      "name": "q",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 200
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Boîte unifiée"
+    ]
+   },
+   "patch": {
+    "operationId": "InboxController_update",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ids": {
+          "minItems": 1,
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "format": "uuid",
+           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+         },
+         "set": {
+          "type": "object",
+          "properties": {
+           "read": {
+            "type": "boolean"
+           },
+           "important": {
+            "type": "boolean"
+           },
+           "starred": {
+            "type": "boolean"
+           },
+           "archived": {
+            "type": "boolean"
+           }
+          }
+         }
+        },
+        "required": [
+         "ids",
+         "set"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Boîte unifiée"
+    ]
+   }
+  },
+  "/api/inbox/{id}": {
+   "get": {
+    "operationId": "InboxController_one",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Boîte unifiée"
+    ]
+   }
+  },
+  "/api/mail": {
+   "get": {
+    "operationId": "MailController_list",
+    "parameters": [
+     {
+      "name": "cursor",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 40,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "folder",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "inbox",
+       "type": "string",
+       "enum": [
+        "inbox",
+        "starred",
+        "drafts",
+        "archived",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "integrationId",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     },
+     {
+      "name": "q",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 200
+      }
+     },
+     {
+      "name": "unread",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true",
+        "false"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "E-mail"
+    ]
+   },
+   "post": {
+    "operationId": "MailController_send",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "integrationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "to": {
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 254,
+           "format": "email",
+           "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+         },
+         "cc": {
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 254,
+           "format": "email",
+           "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+         },
+         "subject": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^[^\\r\\n]*$"
+         },
+         "body": {
+          "type": "string",
+          "maxLength": 200000
+         },
+         "replyToId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "asDraft": {
+          "default": false,
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "integrationId",
+         "to",
+         "body"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "E-mail"
+    ]
+   }
+  },
+  "/api/mail/{id}": {
+   "get": {
+    "operationId": "MailController_thread",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "E-mail"
+    ]
+   },
+   "patch": {
+    "operationId": "MailController_update",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "read": {
+          "type": "boolean"
+         },
+         "starred": {
+          "type": "boolean"
+         },
+         "archived": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "E-mail"
+    ]
+   }
+  },
+  "/api/mail/{id}/attachments/{n}": {
+   "get": {
+    "operationId": "MailController_attachment",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "E-mail"
+    ]
+   }
+  },
+  "/api/chat/channels": {
+   "get": {
+    "operationId": "ChatController_channels",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Messagerie"
+    ]
+   }
+  },
+  "/api/chat/messages": {
+   "get": {
+    "operationId": "ChatController_messages",
+    "parameters": [
+     {
+      "name": "cursor",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 40,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "integrationId",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     },
+     {
+      "name": "channelId",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      }
+     },
+     {
+      "name": "threadId",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 200
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Messagerie"
+    ]
+   },
+   "post": {
+    "operationId": "ChatController_send",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "integrationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "channelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "threadId": {
+          "type": "string",
+          "maxLength": 200
+         },
+         "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+         }
+        },
+        "required": [
+         "integrationId",
+         "channelId",
+         "text"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Messagerie"
+    ]
+   }
+  },
+  "/api/calendar": {
+   "get": {
+    "operationId": "CalendarController_list",
+    "parameters": [
+     {
+      "name": "from",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      }
+     },
+     {
+      "name": "to",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Calendrier"
+    ]
+   },
+   "post": {
+    "operationId": "CalendarController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "integrationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         },
+         "description": {
+          "default": "",
+          "type": "string",
+          "maxLength": 8000
+         },
+         "location": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500
+         },
+         "startsAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         "endsAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         "attendees": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 254,
+           "format": "email",
+           "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+         },
+         "reminderMin": {
+          "default": 10,
+          "anyOf": [
+           {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 40320
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "integrationId",
+         "title",
+         "startsAt",
+         "endsAt"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Calendrier"
+    ]
+   }
+  },
+  "/api/calendar/{id}/brief": {
+   "get": {
+    "operationId": "CalendarController_brief",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Calendrier"
+    ]
+   }
+  },
+  "/api/calendar/{id}": {
+   "patch": {
+    "operationId": "CalendarController_update",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "integrationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         },
+         "description": {
+          "default": "",
+          "type": "string",
+          "maxLength": 8000
+         },
+         "location": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500
+         },
+         "startsAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         "endsAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         "attendees": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 254,
+           "format": "email",
+           "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+         },
+         "reminderMin": {
+          "default": 10,
+          "anyOf": [
+           {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 40320
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "integrationId",
+         "title",
+         "startsAt",
+         "endsAt"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Calendrier"
+    ]
+   },
+   "delete": {
+    "operationId": "CalendarController_remove",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Calendrier"
+    ]
+   }
+  },
+  "/api/documents": {
+   "get": {
+    "operationId": "LibraryController_documents",
+    "parameters": [
+     {
+      "name": "cursor",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 40,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "provider",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 40
+      }
+     },
+     {
+      "name": "q",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 200
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Documents et recherche"
+    ]
+   }
+  },
+  "/api/search": {
+   "get": {
+    "operationId": "LibraryController_find",
+    "parameters": [
+     {
+      "name": "q",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      }
+     },
+     {
+      "name": "provider",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 40
+      }
+     },
+     {
+      "name": "author",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     },
+     {
+      "name": "from",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      }
+     },
+     {
+      "name": "to",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      }
+     },
+     {
+      "name": "limit",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": 40,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Documents et recherche"
+    ]
+   }
+  },
+  "/api/tasks": {
+   "get": {
+    "operationId": "WorkController_tasks",
+    "parameters": [
+     {
+      "name": "scope",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "default": "mine",
+       "type": "string",
+       "enum": [
+        "mine",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "done",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true",
+        "false"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Tâches et notifications"
+    ]
+   },
+   "post": {
+    "operationId": "WorkController_addTask",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         },
+         "notes": {
+          "default": "",
+          "type": "string",
+          "maxLength": 8000
+         },
+         "priority": {
+          "default": 2,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+         },
+         "dueAt": {
+          "default": null,
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "assigneeId": {
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "sourceUrl": {
+          "default": null,
+          "anyOf": [
+           {
+            "type": "string",
+            "maxLength": 2000,
+            "format": "uri"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "sourceLabel": {
+          "default": null,
+          "anyOf": [
+           {
+            "type": "string",
+            "maxLength": 200
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "title"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Tâches et notifications"
+    ]
+   }
+  },
+  "/api/tasks/{id}": {
+   "patch": {
+    "operationId": "WorkController_editTask",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         },
+         "notes": {
+          "type": "string",
+          "maxLength": 8000
+         },
+         "priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+         },
+         "dueAt": {
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "assigneeId": {
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "done": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Tâches et notifications"
+    ]
+   },
+   "delete": {
+    "operationId": "WorkController_dropTask",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Tâches et notifications"
+    ]
+   }
+  },
+  "/api/tasks/{id}/restore": {
+   "post": {
+    "operationId": "WorkController_restoreTask",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Tâches et notifications"
+    ]
+   }
+  },
+  "/api/notifications": {
+   "get": {
+    "operationId": "WorkController_notifications",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Tâches et notifications"
+    ]
+   }
+  },
+  "/api/notifications/read": {
+   "post": {
+    "operationId": "WorkController_readNotifications",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Tâches et notifications"
+    ]
+   }
+  },
+  "/api/ai/status": {
+   "get": {
+    "operationId": "AssistantController_status",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Assistant"
+    ]
+   }
+  },
+  "/api/ai/ask": {
+   "post": {
+    "operationId": "AssistantController_ask",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+         },
+         "conversationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         }
+        },
+        "required": [
+         "question"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Assistant"
+    ]
+   }
+  },
+  "/api/ai/summarize": {
+   "post": {
+    "operationId": "AssistantController_summarize",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string",
+          "enum": [
+           "email",
+           "channel",
+           "event",
+           "day"
+          ]
+         },
+         "id": {
+          "type": "string",
+          "maxLength": 300
+         },
+         "integrationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         }
+        },
+        "required": [
+         "type"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Assistant"
+    ]
+   }
+  },
+  "/api/ai/tasks": {
+   "post": {
+    "operationId": "AssistantController_suggest",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string",
+          "enum": [
+           "email",
+           "channel",
+           "event",
+           "day"
+          ]
+         },
+         "id": {
+          "type": "string",
+          "maxLength": 300
+         },
+         "integrationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         }
+        },
+        "required": [
+         "type"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Assistant"
+    ]
+   }
+  },
+  "/api/ai/conversations": {
+   "get": {
+    "operationId": "AssistantController_conversations",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Assistant"
+    ]
+   }
+  },
+  "/api/ai/conversations/{id}": {
+   "get": {
+    "operationId": "AssistantController_conversation",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Assistant"
+    ]
+   },
+   "delete": {
+    "operationId": "AssistantController_forget",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Assistant"
+    ]
+   }
+  },
+  "/api/automations": {
+   "get": {
+    "operationId": "AutomationsController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Automatisations"
+    ]
+   },
+   "post": {
+    "operationId": "AutomationsController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "enabled": {
+          "default": true,
+          "type": "boolean"
+         },
+         "trigger": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "type": {
+              "type": "string",
+              "const": "event"
+             },
+             "kind": {
+              "type": "string",
+              "enum": [
+               "email",
+               "message",
+               "mention",
+               "calendar",
+               "document",
+               "pull_request",
+               "issue",
+               "comment",
+               "any"
+              ]
+             }
+            },
+            "required": [
+             "type",
+             "kind"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "type": {
+              "type": "string",
+              "const": "before_meeting"
+             },
+             "minutes": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 1440
+             }
+            },
+            "required": [
+             "type",
+             "minutes"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "type": {
+              "type": "string",
+              "const": "schedule"
+             },
+             "time": {
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+             },
+             "days": {
+              "minItems": 1,
+              "maxItems": 7,
+              "type": "array",
+              "items": {
+               "type": "integer",
+               "minimum": 1,
+               "maximum": 7
+              }
+             }
+            },
+            "required": [
+             "type",
+             "time",
+             "days"
+            ]
+           }
+          ]
+         },
+         "conditions": {
+          "default": [],
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "field": {
+             "type": "string",
+             "enum": [
+              "title",
+              "snippet",
+              "actor",
+              "provider",
+              "important"
+             ]
+            },
+            "op": {
+             "type": "string",
+             "enum": [
+              "contains",
+              "not_contains",
+              "equals"
+             ]
+            },
+            "value": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            }
+           },
+           "required": [
+            "field",
+            "op",
+            "value"
+           ]
+          }
+         },
+         "actions": {
+          "minItems": 1,
+          "maxItems": 5,
+          "type": "array",
+          "items": {
+           "oneOf": [
+            {
+             "type": "object",
+             "properties": {
+              "type": {
+               "type": "string",
+               "const": "create_task"
+              },
+              "title": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 300
+              },
+              "priority": {
+               "default": 2,
+               "type": "integer",
+               "minimum": 1,
+               "maximum": 3
+              }
+             },
+             "required": [
+              "type",
+              "title"
+             ]
+            },
+            {
+             "type": "object",
+             "properties": {
+              "type": {
+               "type": "string",
+               "const": "notify"
+              },
+              "title": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 200
+              }
+             },
+             "required": [
+              "type",
+              "title"
+             ]
+            },
+            {
+             "type": "object",
+             "properties": {
+              "type": {
+               "type": "string",
+               "const": "mark_important"
+              }
+             },
+             "required": [
+              "type"
+             ]
+            },
+            {
+             "type": "object",
+             "properties": {
+              "type": {
+               "type": "string",
+               "const": "archive"
+              }
+             },
+             "required": [
+              "type"
+             ]
+            },
+            {
+             "type": "object",
+             "properties": {
+              "type": {
+               "type": "string",
+               "const": "prepare_brief"
+              }
+             },
+             "required": [
+              "type"
+             ]
+            }
+           ]
+          }
+         }
+        },
+        "required": [
+         "name",
+         "trigger",
+         "actions"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Automatisations"
+    ]
+   }
+  },
+  "/api/automations/{id}": {
+   "put": {
+    "operationId": "AutomationsController_update",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "enabled": {
+          "default": true,
+          "type": "boolean"
+         },
+         "trigger": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "type": {
+              "type": "string",
+              "const": "event"
+             },
+             "kind": {
+              "type": "string",
+              "enum": [
+               "email",
+               "message",
+               "mention",
+               "calendar",
+               "document",
+               "pull_request",
+               "issue",
+               "comment",
+               "any"
+              ]
+             }
+            },
+            "required": [
+             "type",
+             "kind"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "type": {
+              "type": "string",
+              "const": "before_meeting"
+             },
+             "minutes": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 1440
+             }
+            },
+            "required": [
+             "type",
+             "minutes"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "type": {
+              "type": "string",
+              "const": "schedule"
+             },
+             "time": {
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+             },
+             "days": {
+              "minItems": 1,
+              "maxItems": 7,
+              "type": "array",
+              "items": {
+               "type": "integer",
+               "minimum": 1,
+               "maximum": 7
+              }
+             }
+            },
+            "required": [
+             "type",
+             "time",
+             "days"
+            ]
+           }
+          ]
+         },
+         "conditions": {
+          "default": [],
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "field": {
+             "type": "string",
+             "enum": [
+              "title",
+              "snippet",
+              "actor",
+              "provider",
+              "important"
+             ]
+            },
+            "op": {
+             "type": "string",
+             "enum": [
+              "contains",
+              "not_contains",
+              "equals"
+             ]
+            },
+            "value": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            }
+           },
+           "required": [
+            "field",
+            "op",
+            "value"
+           ]
+          }
+         },
+         "actions": {
+          "minItems": 1,
+          "maxItems": 5,
+          "type": "array",
+          "items": {
+           "oneOf": [
+            {
+             "type": "object",
+             "properties": {
+              "type": {
+               "type": "string",
+               "const": "create_task"
+              },
+              "title": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 300
+              },
+              "priority": {
+               "default": 2,
+               "type": "integer",
+               "minimum": 1,
+               "maximum": 3
+              }
+             },
+             "required": [
+              "type",
+              "title"
+             ]
+            },
+            {
+             "type": "object",
+             "properties": {
+              "type": {
+               "type": "string",
+               "const": "notify"
+              },
+              "title": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 200
+              }
+             },
+             "required": [
+              "type",
+              "title"
+             ]
+            },
+            {
+             "type": "object",
+             "properties": {
+              "type": {
+               "type": "string",
+               "const": "mark_important"
+              }
+             },
+             "required": [
+              "type"
+             ]
+            },
+            {
+             "type": "object",
+             "properties": {
+              "type": {
+               "type": "string",
+               "const": "archive"
+              }
+             },
+             "required": [
+              "type"
+             ]
+            },
+            {
+             "type": "object",
+             "properties": {
+              "type": {
+               "type": "string",
+               "const": "prepare_brief"
+              }
+             },
+             "required": [
+              "type"
+             ]
+            }
+           ]
+          }
+         }
+        },
+        "required": [
+         "name",
+         "trigger",
+         "actions"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Automatisations"
+    ]
+   },
+   "delete": {
+    "operationId": "AutomationsController_remove",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Automatisations"
+    ]
+   }
+  },
+  "/api/automations/{id}/executions": {
+   "get": {
+    "operationId": "AutomationsController_executions",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Automatisations"
+    ]
+   }
+  },
+  "/api/automations/{id}/executions/{run}/retry": {
+   "post": {
+    "operationId": "AutomationsController_retry",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Automatisations"
+    ]
+   }
+  },
+  "/api/billing": {
+   "get": {
+    "operationId": "BillingController_get",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Facturation"
+    ]
+   }
+  },
+  "/api/billing/checkout": {
+   "post": {
+    "operationId": "BillingController_checkout",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "plan": {
+          "type": "string",
+          "enum": [
+           "pro",
+           "team",
+           "business"
+          ]
+         }
+        },
+        "required": [
+         "plan"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Facturation"
+    ]
+   }
+  },
+  "/api/billing/portal": {
+   "post": {
+    "operationId": "BillingController_portal",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "Facturation"
+    ]
+   }
+  }
+ },
+ "info": {
+  "title": "API UNIRA",
+  "description": "",
+  "version": "0.1",
+  "contact": {}
+ },
+ "tags": [],
+ "servers": [],
+ "components": {
+  "securitySchemes": {
+   "bearer": {
+    "scheme": "bearer",
+    "bearerFormat": "JWT",
+    "type": "http"
+   }
+  },
+  "schemas": {}
+ }
+}

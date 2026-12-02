@@ -1,0 +1,16 @@
+{
+  "name": "@unira/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc --noEmit", "test": "vitest run" },
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/sdk-node": "^0.302.0",
+    "@sentry/node": "^11.23.0",
+    "@unira/ai": "workspace:*", "@unira/auth": "workspace:*", "@unira/database": "workspace:*", "@unira/integrations": "workspace:*", "@unira/permissions": "workspace:*", "@unira/validation": "workspace:*",
+    "bullmq": "^6.7.0", "ioredis": "^6.1.0", "nodemailer": "^10.6.0", "zod": "^4.6.7"
+  },
+  "devDependencies": { "@types/nodemailer": "^8.0.2" }
+}
