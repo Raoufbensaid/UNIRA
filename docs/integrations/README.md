@@ -1,6 +1,6 @@
 # Connecteurs
 
-Aucun connecteur n'a encore été essayé contre le vrai service : seuls des échanges HTTP simulés ont été testés. Sans identifiants, un connecteur s'affiche « Configuration serveur requise ».
+Essayés avec un vrai compte : lecture Gmail et Google Calendar (3 décembre 2026). Les autres connecteurs, ainsi que l'envoi et les modifications, n'ont été testés qu'avec des échanges HTTP simulés. Sans identifiants, un connecteur s'affiche « Configuration serveur requise ».
 
 Adresse de retour à déclarer chez **chaque** fournisseur : `{API_PUBLIC_URL}/api/integrations/callback`.
 
@@ -25,6 +25,7 @@ Adresse de retour à déclarer chez **chaque** fournisseur : `{API_PUBLIC_URL}/a
 ## Points propres aux fournisseurs
 
 - **Google** : activer les API Gmail, Calendar et Drive. `gmail.modify` est un scope restreint : vérification Google requise avant une ouverture au public ; avant cela, seuls les utilisateurs de test peuvent se connecter.
+- **Quota Gmail** : 6 000 unités par minute et par utilisateur, 60 par message complet. La première relève lit 80 messages, s'interrompt une minute et reprend où elle s'était arrêtée, jusqu'à 600 messages des 30 derniers jours. Google annonce une facturation à la requête au-delà du palier gratuit à partir du 1er avril 2027 : [quotas](https://developers.google.com/workspace/gmail/api/reference/quota).
 - **Slack** : les scopes sont des scopes **utilisateur**. Webhook facultatif : `SLACK_SIGNING_SECRET` et Event Subscriptions vers `{API_PUBLIC_URL}/api/webhooks/slack`. `conversations.history` est fortement limité pour les applications commerciales hors Marketplace. Les réponses à d'anciens fils peuvent manquer.
 - **Microsoft** : application multi-locataire. Boîte de réception et première pièce jointe seulement.
 - **GitHub** : lire les dépôts privés exige `repo`, qui autorise aussi l'écriture. UNIRA ne fait que lire.

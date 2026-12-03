@@ -180,6 +180,21 @@ describe('OAuth', () => {
     expect((await c.get('/notifications')).body.items[0].title).toContain('Reconnexion');
     google = () => undefined;
   });
+  it('mobile : demande confirmation avant de rendre le code, et refuse une autre session', async () => {
+    const c = await signup(e, 'mobile@test.fr'), evil = await signup(e, 'mobile2@test.fr');
+    await e.rt.db.session.updateMany({ where: { userId: c.id }, data: { client: 'mobile' } });
+    const { url } = (await c.post('/integrations/connect', { provider: 'gmail' })).body, state = new URL(url).searchParams.get('state')!;
+    const anyone = new Client(e.base), cb = `/integrations/callback?state=${state}`;
+    const page = await anyone.get(`${cb}&code=${encodeURIComponent('a"><script>')}`);
+    expect([page.status, page.headers.get('location')]).toEqual([200, null]);
+    expect(page.body).toContain('mobile@test.fr');
+    expect(page.body).toContain('unira://integrations?state=');
+    expect(page.body).not.toContain('<script>');
+    expect((await anyone.get(`${cb}&error=access_denied`)).headers.get('location')).toBe('unira://integrations?error=denied');
+    expect((await evil.post('/integrations/complete', { state, code: 'abc' })).status).toBe(400);
+    await e.rt.db.oAuthState.updateMany({ data: { expiresAt: new Date(0) } });
+    expect((await anyone.get(`${cb}&code=abc`)).headers.get('location')).toContain('error=state');
+  });
   it('limite du fournisseur : la source reste connectée et la relève est repoussée', async () => {
     const c = await signup(e, 'debit@test.fr');
     const { url } = (await c.post('/integrations/connect', { provider: 'gmail' })).body;

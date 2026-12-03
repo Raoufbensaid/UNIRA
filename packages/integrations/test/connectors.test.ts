@@ -10,9 +10,9 @@ const reply = (body: unknown, status = 200, headers = {}) => new Response(JSON.s
 const http = (c: Connector, route: Route) => new Http('tok', c.hosts, async (u, i) => { const r = await route(new URL(u), i); return r instanceof Response ? r : reply(r); }, async () => {});
 async function run(c: Connector, route: Route, cursors: Record<string, string> = {}, meta: Record<string, string> = {}) {
   const ctx: Ctx = { http: http(c, route), cursors, meta, now: new Date('2026-12-02T12:00:00Z') };
-  const items: Item[] = []; let saved = { ...cursors };
-  for await (const p of c.sync(ctx)) { items.push(...p.items); saved = { ...saved, ...p.cursors }; }
-  return { items, cursors: saved };
+  const items: Item[] = []; let saved = { ...cursors }, pause: number | undefined;
+  for await (const p of c.sync(ctx)) { items.push(...p.items); saved = { ...saved, ...p.cursors }; pause = p.pauseMs; }
+  return { items, cursors: saved, pause };
 }
 const b64 = (s: string) => Buffer.from(s).toString('base64url');
 
@@ -31,6 +31,14 @@ test('401, limite longue, reprise sur 500, pas de double envoi', async () => {
   await expect(http(gmail, () => (n++, reply({}, 503))).raw('https://gmail.googleapis.com/', { json: {} })).rejects.toThrow();
   expect(n).toBe(1);
 });
+test('un 403 de quota est une limite, un 403 de droits une erreur', async () => {
+  const quota = (reason: string) => reply({ error: { code: 403, message: 'Quota exceeded', errors: [{ reason }] } }, 403);
+  let n = 0;
+  await expect(http(gmail, () => (n++, quota('rateLimitExceeded'))).raw('https://gmail.googleapis.com/')).rejects.toMatchObject({ name: 'RateLimitError', retryAfterMs: 60_000 });
+  expect(n).toBe(1);
+  await expect(http(gmail, () => quota('dailyLimitExceeded')).raw('https://gmail.googleapis.com/')).rejects.toMatchObject({ retryAfterMs: 3_600_000 });
+  await expect(http(gmail, () => quota('insufficientPermissions')).raw('https://gmail.googleapis.com/')).rejects.toMatchObject({ name: 'ProviderError', status: 403 });
+});
 const gm = (id: string, labelIds: string[]) => ({
   id, threadId: 't', labelIds, internalDate: '1764670000000', snippet: 'Bonjour',
   payload: { headers: [{ name: 'From', value: '"Martin, Paul" <Paul@X.fr>' }, { name: 'To', value: '"A, B" <a@b.c>, d@e.f' }, { name: 'Subject', value: 'Lancement' }, { name: 'Message-ID', value: '<1@x>' }], parts: [{ mimeType: 'text/html', body: { data: b64('<p>Salut</p><script>x</script>') } }, { partId: '2', filename: 'a.pdf', mimeType: 'application/pdf', body: { attachmentId: 'z', size: 9 } }] },
@@ -45,6 +53,30 @@ test('Gmail : relève complète, puis incrémentale, puis historique expiré', a
   expect(inc.items.map((i) => i.type)).toEqual(['email', 'delete']);
   expect(inc.items[0]).toMatchObject({ archived: true, event: undefined });
   expect(inc.cursors.history).toBe('12');
+});
+test('Gmail : première relève par étapes, reprise au curseur, jeton de page périmé', async () => {
+  const reads: string[] = [];
+  const route: Route = (u) => {
+    if (u.pathname.endsWith('/profile')) return { historyId: '10' };
+    if (!u.pathname.endsWith('/messages')) { const id = u.pathname.split('/').pop()!; reads.push(id); return gm(id, []); }
+    const n = Number(u.searchParams.get('pageToken') ?? 0);
+    return n === 99 ? reply({}, 400) : { messages: [{ id: `m${n}` }], nextPageToken: n < 4 ? String(n + 1) : undefined };
+  };
+  const a = await run(gmail, route);
+  expect(a.cursors.history).toBeUndefined();
+  expect(a.pause).toBe(60_000);
+  const b = await run(gmail, route, a.cursors), c = await run(gmail, route, b.cursors);
+  expect(reads).toEqual(['m0', 'm1', 'm2', 'm3', 'm4']);
+  expect([c.cursors, c.pause]).toEqual([{ history: '10', backfill: '' }, undefined]);
+  expect((await run(gmail, route, { backfill: '10|3|99' })).items).toHaveLength(2);
+});
+test('Gmail : un long historique avance page par page', async () => {
+  const r = await run(gmail, (u) => {
+    if (!u.pathname.endsWith('/history')) return gm(u.pathname.split('/').pop()!, []);
+    const n = Number(u.searchParams.get('pageToken') ?? 0);
+    return { historyId: '99', nextPageToken: String(n + 1), history: [{ id: `${20 + n}`, messages: [{ id: `h${n}` }] }] };
+  }, { history: '10' });
+  expect([r.cursors.history, r.pause]).toEqual(['21', 60_000]);
 });
 test('Google Calendar : annulation et jeton expiré', async () => {
   let calls = 0;

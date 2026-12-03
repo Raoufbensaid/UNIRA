@@ -1,4 +1,5 @@
 'use client';
+import { innerPath } from '@unira/client';
 import { Button, Field, Input, Loader, Notice } from '@unira/ui';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -7,8 +8,6 @@ import { api, rememberOrg, useMe } from '@/lib/api';
 
 const Title = ({ children, sub }: { children: ReactNode; sub?: ReactNode }) => <header className="mb-8"><h1 className="u-title text-3xl">{children}</h1>{sub ? <p className="mt-2 text-muted">{sub}</p> : null}</header>;
 const link = 'font-medium underline decoration-line-strong underline-offset-4 hover:decoration-current';
-/** Chemin interne uniquement : pas de redirection ouverte. */
-const inner = (p: string | null) => (p && /^\/(?![/\\])/.test(p) ? p : '/dashboard');
 /** Les jetons voyagent dans le fragment : ils n'atteignent ni serveur ni journal. */
 function useFragment(strip = true) {
   const [token, set] = useState<string | null>(null);
@@ -47,7 +46,7 @@ async function acceptPending() {
 
 export function LoginForm() {
   const next = useSearchParams().get('next');
-  const f = useForm(async (d) => { await api('/auth/login', { body: d }); await acceptPending(); location.assign(inner(next) + location.hash); });
+  const f = useForm(async (d) => { await api('/auth/login', { body: d }); await acceptPending(); location.assign(innerPath(next) + location.hash); });
   return (
     <form onSubmit={f.onSubmit} className="grid gap-5">
       <Title sub="Retrouvez vos messages, réunions et documents.">Connexion</Title>

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { addDays, connectLive, highlights, mondayOf, safeUrl, startOfDay, wallOf, zoned } from '../src';
+import { addDays, connectLive, highlights, innerPath, mondayOf, safeUrl, startOfDay, wallOf, zoned } from '../src';
 
 describe('dates et fuseaux', () => {
   it('convertit l’heure locale, changement d’heure compris', () => {
@@ -13,6 +13,11 @@ describe('dates et fuseaux', () => {
 });
 describe('contenu externe', () => {
   it('n’ouvre que http et https', () => { expect(safeUrl('javascript:alert(1)')).toBeUndefined(); expect(safeUrl('https://a.test')).toBe('https://a.test'); });
+  it('ne redirige que vers un chemin du site', () => {
+    for (const p of [null, '', 'https://mal.test', '//mal.test', '/\\mal.test', '/\t/mal.test', '/\n\\mal.test', '\t//mal.test', 'javascript:alert(1)', 'mail']) expect(innerPath(p)).toBe('/dashboard');
+    for (const p of ['/mail?id=1&q=a%20b', '/inbox#x', '/..//mal.test']) expect(new URL(innerPath(p), 'https://unira.test').origin).toBe('https://unira.test');
+    expect(innerPath('/mail?id=1')).toBe('/mail?id=1');
+  });
   it('sépare les extraits surlignés', () => expect(highlights('a ⟦b⟧ c')).toEqual([{ text: 'a ', hit: false }, { text: 'b', hit: true }, { text: ' c', hit: false }]));
 });
 describe('temps réel', () => {

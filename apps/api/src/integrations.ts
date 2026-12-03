@@ -11,6 +11,13 @@ import { CurrentAuth, Guarded, Id, InjectRt, Limit, Org, Perm, Public, ZBody, no
 const startSchema = z.object({ provider: z.string().max(40) });
 const completeSchema = z.object({ state: z.string().min(20).max(100), code: z.string().min(1).max(4000) });
 
+const esc = (s: string) => s.replace(/[&<>"']/g, (x) => `&#${x.charCodeAt(0)};`);
+/**
+ * Une autre application peut réclamer le schéma `unira://`, et un lien d'autorisation peut venir d'un tiers.
+ * Avant de rendre le code, la personne voit donc quel compte UNIRA recevra l'accès. À remplacer par des liens HTTPS vérifiés.
+ */
+const confirmPage = (provider: string, email: string, href: string) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connecter ${esc(provider)} à UNIRA</title><style>:root{color-scheme:light dark}body{font:16px/1.5 Inter,system-ui,sans-serif;background:#F4F2ED;color:#111318;max-width:26rem;margin:0 auto;padding:4rem 1.5rem}h1{font-size:1.6rem;line-height:1.2;letter-spacing:-.025em}strong{overflow-wrap:anywhere}a{display:block;margin-top:2rem;padding:.9rem;border-radius:.6rem;text-align:center;text-decoration:none;font-weight:500;background:#111318;color:#F4F2ED}@media(prefers-color-scheme:dark){body{background:#111318;color:#F4F2ED}a{background:#F4F2ED;color:#111318}}</style></head><body><main><h1>Connecter ${esc(provider)} à UNIRA</h1><p>Le compte UNIRA <strong>${esc(email)}</strong> aura accès à vos données ${esc(provider)}.</p><p>Si ce n’est pas votre compte, ou si vous n’avez rien demandé depuis l’application, fermez cette page.</p><a href="${esc(href)}">Continuer vers UNIRA</a></main></body></html>`;
+
 @ApiTags('Intégrations')
 @Controller('integrations')
 @Guarded()
@@ -70,9 +77,12 @@ export class IntegrationsController {
   async callback(@R() req: Req, @Res() res: Response, @Query('state') state?: string, @Query('code') code?: string, @Query('error') error?: string) {
     const back = (q: string) => res.redirect(`${this.rt.config.WEB_URL}/integrations?${q}`);
     const row = typeof state === 'string' ? await this.rt.db.oAuthState.findUnique({ where: { stateHash: sha256(state) } }) : null;
-    if (!row) return back('error=state');
-    const session = await this.rt.db.session.findUnique({ where: { id: row.sessionId }, select: { client: true } });
-    if (session?.client === 'mobile') return res.redirect(`unira://integrations?${new URLSearchParams(error || typeof code !== 'string' ? { error: 'denied' } : { state: state!, code })}`);
+    if (!row || row.expiresAt < new Date()) return back('error=state');
+    const session = await this.rt.db.session.findUnique({ where: { id: row.sessionId }, select: { client: true, user: { select: { email: true } } } });
+    if (session?.client === 'mobile') {
+      if (error || typeof code !== 'string') return res.redirect('unira://integrations?error=denied');
+      return res.type('html').send(confirmPage(getConnector(row.provider)?.name ?? row.provider, session.user.email, `unira://integrations?${new URLSearchParams({ state: state!, code })}`));
+    }
     if (error || typeof code !== 'string') return back('error=denied');
     if (req.auth?.session.id !== row.sessionId) return back('error=session');
     try { const i = await this.finish(req.auth, state!, code); return back(`connected=${i.provider}`); }

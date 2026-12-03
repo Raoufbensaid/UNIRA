@@ -16,7 +16,7 @@ Mis à jour le 2026-12-03. Résultats de la dernière vérification : section «
 
 ## Vérifié
 Exécuté le 2026-12-03 sur le poste de développement (Windows, PostgreSQL et Redis locaux) :
-- Typage : 14 tâches sur 14. Tests unitaires et d'API : 72 réussis sur 72.
+- Typage : 14 tâches sur 14. Tests unitaires et d'API : 77 réussis sur 77.
 - Construction de l'API, du worker et du web.
 - Parcours de bout en bout dans Edge : réussi, aucune violation axe (WCAG 2.2 A/AA) sur 16 pages en deux tailles et en thème sombre.
 - Export des bundles iOS et Android.
@@ -25,7 +25,7 @@ Exécuté le 2026-12-03 sur le poste de développement (Windows, PostgreSQL et R
 Vérifié le 2026-12-02 : l'API refuse une configuration de production dangereuse et masque Swagger en production ; revue de sécurité du code.
 
 ## Non vérifié
-- Aucun fournisseur réel : OAuth, e-mails, Slack, IA, embeddings, Stripe, SMTP, Sentry, OpenTelemetry.
+- Fournisseurs réels, sauf la lecture Gmail et Google Calendar et l'envoi SMTP, essayés le 2026-12-03 : actions Gmail, Slack, IA, embeddings, Stripe, Sentry, OpenTelemetry.
 - Images Docker, Docker Compose, workflow CI.
 - Téléphone et émulateur : balayage, appui long, push, liens profonds, OAuth, cache hors ligne. Le mobile a été parcouru dans un aperçu web de développement.
 - Charge et performance sous trafic réel ; lecteur d'écran (seul le contrôle automatique axe a été fait).

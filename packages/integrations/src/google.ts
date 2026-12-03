@@ -1,5 +1,5 @@
 import { DAY, ProviderError, addressList, buildMime, cut, htmlToText, httpUrl, mapLimit, parseAddress } from './core';
-import type { Attachment, CalendarItem, Connector, Ctx, EmailItem, EventDraft, Item, OAuthConfig } from './core';
+import type { Attachment, CalendarItem, Connector, Ctx, EmailItem, EventDraft, Item, OAuthConfig, SyncPage } from './core';
 
 const oauth = (scopes: string[]): OAuthConfig => ({
   env: 'GOOGLE', authorizeUrl: 'https://accounts.google.com/o/oauth2/v2/auth', tokenUrl: 'https://oauth2.googleapis.com/token', pkce: true,
@@ -54,18 +54,24 @@ async function fetchMails(ctx: Ctx, ids: string[]): Promise<Item[]> {
     catch (e) { if (e instanceof ProviderError && e.status === 404) return { type: 'delete', of: 'email', externalId: id }; throw e; }
   });
 }
+/**
+ * Quota Gmail : 6 000 unités par minute et par utilisateur, 60 par message complet, soit 100 messages.
+ * Une relève en lit 80 au plus, puis rend la main : le reste sert aux actions de l'utilisateur.
+ */
+const PAGE = 40, PAGES = 2, PAUSE = 60_000, MAX_PAGES = 15;
 export const gmail: Connector = {
   id: 'gmail', name: 'Gmail', category: 'mail', pollMinutes: 3, hosts: ['gmail.googleapis.com', userinfo],
   description: 'Lire, répondre, classer et rechercher vos e-mails.',
   permissions: ['Lire vos e-mails et pièces jointes', 'Envoyer des e-mails et créer des brouillons à votre demande', 'Modifier les libellés (lu, favori, archivé)'],
   oauth: oauth(['https://www.googleapis.com/auth/gmail.modify']), account,
-  async *sync(ctx) {
+  async *sync(ctx): AsyncGenerator<SyncPage> {
+    let [historyId, done, pageToken] = (ctx.cursors.backfill ?? '').split('|') as (string | undefined)[];
     const start = ctx.cursors.history;
-    if (start) {
+    if (start && !historyId) {
       try {
-        let pageToken: string | undefined;
+        let next: string | undefined, read = 0;
         do {
-          const r = await ctx.http.json(`${G}/history`, { query: { startHistoryId: start, pageToken, maxResults: 200 } });
+          const r = await ctx.http.json(`${G}/history`, { query: { startHistoryId: start, pageToken: next, maxResults: PAGE } });
           const changed = new Set<string>(), gone = new Set<string>();
           for (const h of r.history ?? []) {
             for (const m of h.messages ?? []) changed.add(m.id);
@@ -73,22 +79,32 @@ export const gmail: Connector = {
           }
           gone.forEach((id) => changed.delete(id));
           const items = await fetchMails(ctx, [...changed]);
-          pageToken = r.nextPageToken;
-          // Le curseur n'avance qu'à la dernière page : les précédentes seraient relues à l'identique.
-          yield { items: [...items, ...[...gone].map((externalId): Item => ({ type: 'delete', of: 'email', externalId }))], cursors: pageToken ? undefined : { history: String(r.historyId) } };
-        } while (pageToken);
+          next = r.nextPageToken;
+          const last = r.history?.at(-1)?.id, pauseMs = next && last && ++read >= PAGES ? PAUSE : undefined;
+          yield { items: [...items, ...[...gone].map((externalId): Item => ({ type: 'delete', of: 'email', externalId }))], cursors: !next ? { history: String(r.historyId) } : last ? { history: String(last) } : undefined, pauseMs };
+          if (pauseMs) return;
+        } while (next);
         return;
       } catch (e) { if (!(e instanceof ProviderError && e.status === 404)) throw e; } // historique expiré : relève complète
     }
     // Lu avant la liste : un message arrivé pendant la relève sera revu au prochain passage.
-    const { historyId } = await ctx.http.json(`${G}/profile`);
-    let pageToken: string | undefined, pages = 0;
-    do {
-      const r = await ctx.http.json(`${G}/messages`, { query: { q: 'newer_than:30d -in:chats', maxResults: 50, pageToken } });
+    historyId ||= String((await ctx.http.json(`${G}/profile`)).historyId);
+    let pages = Number(done ?? 0), resumed = !!pageToken;
+    for (let read = 1; ; read++) {
+      let r: any;
+      try { r = await ctx.http.json(`${G}/messages`, { query: { q: 'newer_than:30d -in:chats', maxResults: PAGE, pageToken } }); }
+      catch (e) {
+        // Jeton de page périmé après une longue interruption : on repart du début.
+        if (!(resumed && e instanceof ProviderError && e.status === 400)) throw e;
+        resumed = false; pageToken = undefined; pages = 0; read--; continue;
+      }
+      resumed = false;
       const items = await fetchMails(ctx, (r.messages ?? []).map((m: any) => m.id));
-      pageToken = ++pages < 12 ? r.nextPageToken : undefined;
-      yield { items, cursors: pageToken ? undefined : { history: String(historyId) } };
-    } while (pageToken);
+      pageToken = ++pages < MAX_PAGES ? r.nextPageToken : undefined;
+      const pauseMs = pageToken && read >= PAGES ? PAUSE : undefined;
+      yield { items, cursors: pageToken ? { backfill: `${historyId}|${pages}|${pageToken}` } : { history: historyId, ...(pages > 1 || ctx.cursors.backfill ? { backfill: '' } : {}) }, pauseMs };
+      if (!pageToken || pauseMs) return;
+    }
   },
   mail: {
     async update(ctx, id, c) {

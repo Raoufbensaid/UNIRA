@@ -22,6 +22,7 @@ Ajouter la nouvelle version en tête de `TOKEN_ENCRYPTION_KEYS` (`2:NOUVELLE,1:A
 
 ## Risques connus
 
+- **OAuth mobile** : une application malveillante installée sur le téléphone peut réclamer le schéma `unira://`. Le code seul ne lui suffit pas (secret du serveur, session d'origine exigée), mais elle pourrait lancer une demande depuis son propre compte UNIRA. Une page affiche donc le compte destinataire avant de rendre le code. Cela réduit le risque sans le supprimer : passer aux liens HTTPS vérifiés avant publication.
 - Pas de double authentification ni de test d'intrusion externe.
 - Déconnecter une source efface les données et jetons d'UNIRA ; l'accès doit aussi être révoqué chez le fournisseur.
 - `pnpm audit --prod` (2 décembre 2026) : 1 alerte élevée (`effect`, via la ligne de commande Prisma) et 3 modérées (`@stablelib/ed25519`, `minimatch` deux fois). Elles viennent de dépendances indirectes et ne sont pas corrigées ; à revoir à chaque mise à jour.

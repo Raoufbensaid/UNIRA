@@ -35,7 +35,7 @@ export type DeleteItem = { type: 'delete'; of: 'email' | 'message' | 'calendar' 
 export type Item = EmailItem | MessageItem | CalendarItem | DocumentItem | EventItem | DeleteItem;
 
 /** Les curseurs d'une page ne sont enregistrés qu'après ses éléments : une interruption reprend sans perte. */
-export type SyncPage = { items: Item[]; cursors?: Record<string, string> };
+export type SyncPage = { items: Item[]; cursors?: Record<string, string>; /** Relève inachevée : délai avant la suite. */ pauseMs?: number };
 export type Ctx = { http: Http; meta: Record<string, string>; cursors: Record<string, string>; now: Date };
 
 // ── Actions ──
@@ -110,6 +110,13 @@ export class Http {
         if (ms > 20_000 || attempt >= 3) throw new RateLimitError(Math.min(Math.max(ms, 30_000), 3_600_000));
         await this.wait(ms);
         continue;
+      }
+      if (res?.status === 403) {
+        // Google et GitHub signalent aussi leurs quotas par un 403 : seul le corps le distingue d'un refus de droits.
+        const text = await res.text(), after = Number(res.headers.get('retry-after')) * 1000;
+        if (/dailyLimitExceeded/.test(text)) throw new RateLimitError(3_600_000);
+        if (after > 0 || /rateLimitExceeded|RATE_LIMIT_EXCEEDED|quotaExceeded|secondary rate limit/i.test(text)) throw new RateLimitError(Math.min(Math.max(after, 60_000), 3_600_000));
+        throw new ProviderError(403, `Erreur 403 du fournisseur : ${text.slice(0, 300)}`);
       }
       if (res && (res.status < 500 || attempt >= 3 || !IDEMPOTENT.has(method))) throw new ProviderError(res.status, `Erreur ${res.status} du fournisseur : ${(await res.text()).slice(0, 300)}`);
       await this.wait(2 ** attempt * 500 + Math.random() * 250);

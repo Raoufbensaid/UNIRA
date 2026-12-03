@@ -72,6 +72,11 @@ export const roleName: Record<Role, string> = { OWNER: 'Propriétaire', ADMIN: '
 export const priorityName: Record<number, string> = { 1: 'Haute', 2: 'Normale', 3: 'Basse' };
 export const refLink = (type: string, id: string) => ({ email: `/mail?id=${id}`, calendar: `/calendar?event=${id}` })[type] ?? null;
 /** Un lien venu d'une source externe n'est ouvert que s'il est en http(s). */
+/** Chemin interne, sinon l'accueil. Le navigateur ignore tabulations et retours à la ligne : c'est l'URL résolue qui fait foi. */
+export function innerPath(p: string | null | undefined) {
+  const base = 'https://unira.invalid';
+  return p?.startsWith('/') && URL.canParse(p, base) && new URL(p, base).origin === base ? p : '/dashboard';
+}
 export const safeUrl = (u: string | null | undefined) => (u && /^https?:\/\//i.test(u) ? u : undefined);
 
 const cache = new Map<string, Intl.DateTimeFormat>();

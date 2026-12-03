@@ -7,5 +7,7 @@
 - API REST et WebSocket, worker, 13 connecteurs et une source de démonstration.
 - Assistant IA avec sources citées, automatisations, facturation Stripe.
 - Revue de sécurité : limites de connexion par adresse et par IP, délai constant sur « mot de passe oublié », configuration de production vérifiée au démarrage.
+- Sécurité : redirection ouverte après connexion corrigée ; confirmation du compte destinataire avant le retour OAuth mobile ; demandes expirées refusées.
+- Gmail : première relève par étapes et reprise ; les quotas Google et GitHub signalés par un 403 sont traités comme des limites, pas comme des erreurs.
 - Accessibilité : contrôle axe WCAG 2.2 A/AA dans le parcours de bout en bout.
 - Dockerfile, exemple Docker Compose avec Caddy, CI GitHub Actions.

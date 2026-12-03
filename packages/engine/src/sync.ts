@@ -99,11 +99,12 @@ export async function syncIntegration(rt: Runtime, integrationId: string, reason
     const job = await rt.db.syncJob.create({ data: { integrationId, status: 'running', reason } });
     const oldest = Date.now() - i.organization.retentionDays * DAY;
     const prefs = readPreferences(i.user.preferences);
-    let items = 0, removed = false;
+    let items = 0, removed = false, wait = connector.pollMinutes * 60_000;
     try {
       await withConnection(rt, i, async (c, ctx) => {
         for await (const page of c.sync(ctx)) {
           const fresh = [];
+          wait = page.pauseMs ?? connector.pollMinutes * 60_000;
           for (const item of page.items) {
             removed ||= item.type === 'delete';
             const at = itemDate(item);
@@ -126,7 +127,7 @@ export async function syncIntegration(rt: Runtime, integrationId: string, reason
       });
       if (removed) await promoteDuplicates(rt, i.organizationId, i.userId);
       await rt.db.syncJob.updateMany({ where: { id: job.id }, data: { status: 'done', itemsSynced: items, finishedAt: new Date() } });
-      await rt.db.integration.updateMany({ where: { id: integrationId }, data: { status: 'CONNECTED', lastError: null, lastSyncAt: new Date(), nextSyncAt: new Date(Date.now() + connector.pollMinutes * 60_000) } });
+      await rt.db.integration.updateMany({ where: { id: integrationId }, data: { status: 'CONNECTED', lastError: null, lastSyncAt: new Date(), nextSyncAt: new Date(Date.now() + wait) } });
       return { items };
     } catch (e) {
       const known = e instanceof AuthError || e instanceof RateLimitError || e instanceof ProviderError;
@@ -134,8 +135,8 @@ export async function syncIntegration(rt: Runtime, integrationId: string, reason
       // updateMany : l'intégration a pu être déconnectée pendant la relève.
       await rt.db.syncJob.updateMany({ where: { id: job.id }, data: { status: 'failed', itemsSynced: items, error: message, finishedAt: new Date() } });
       if (e instanceof AuthError) return { items };
-      const wait = e instanceof RateLimitError ? e.retryAfterMs : Math.max(connector.pollMinutes, 5) * 60_000;
-      await rt.db.integration.updateMany({ where: { id: integrationId }, data: { status: e instanceof RateLimitError ? 'CONNECTED' : 'ERROR', lastError: message, nextSyncAt: new Date(Date.now() + wait) } });
+      const retry = e instanceof RateLimitError ? e.retryAfterMs : Math.max(connector.pollMinutes, 5) * 60_000;
+      await rt.db.integration.updateMany({ where: { id: integrationId }, data: { status: e instanceof RateLimitError ? 'CONNECTED' : 'ERROR', lastError: message, nextSyncAt: new Date(Date.now() + retry) } });
       if (e instanceof RateLimitError) return { items };
       throw e;
     } finally {
@@ -176,6 +177,7 @@ export async function updateEmails(rt: Runtime, ids: string[], change: MailFlags
   await rt.db.email.updateMany({ where: { id: { in: ids } }, data: change });
   for (const e of emails) {
     const real = Object.fromEntries(Object.entries(change).filter(([k, v]) => v !== undefined && e[k as keyof MailFlags] !== v)) as MailFlags;
-    if (Object.keys(real).length && e.integration.provider !== 'demo') await rt.actions.add('mail-update', { type: 'mail-update', emailId: e.id, change: real });
+    // Six essais, environ deux minutes et demie : un quota par minute ne doit pas annuler le geste.
+    if (Object.keys(real).length && e.integration.provider !== 'demo') await rt.actions.add('mail-update', { type: 'mail-update', emailId: e.id, change: real }, { attempts: 6 });
   }
 }
