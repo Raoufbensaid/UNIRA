@@ -1,6 +1,14 @@
 # Déploiement
 
-**Aucun déploiement n'a été effectué.** Les images et la CI n'ont pas été exécutées, faute de Docker sur le poste de développement. Les essayer d'abord en préproduction.
+**L'API, le worker, PostgreSQL et Redis ne sont hébergés nulle part.** Seule la page d'accueil est préparée pour Vercel (section suivante). La CI GitHub construit les images avec succès, mais elles n'ont jamais été exécutées. Les essayer d'abord en préproduction.
+
+## Page d'accueil sur Vercel
+
+Vercel n'héberge que `apps/web` (répertoire racine du projet Vercel). L'API NestJS avec WebSocket et le worker BullMQ demandent un serveur permanent.
+
+- Sans `API_INTERNAL_URL`, le site est en mode « page d'accueil seule » : toute autre adresse y renvoie, `/api` répond 404 et la page annonce que la création de compte n'est pas ouverte. Aucune variable ni aucun secret n'est nécessaire.
+- Pour ouvrir l'application plus tard : héberger l'API, définir `API_INTERNAL_URL` et `WS_ORIGIN` sur Vercel, puis redéployer. Le temps réel et les adresses OAuth sont alors à vérifier avec le domaine définitif.
+- Déployer depuis une copie propre du dépôt (`git archive HEAD`), jamais depuis le dossier de travail, qui contient `.env`.
 
 ## Serveur unique avec Docker Compose
 

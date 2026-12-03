@@ -4,9 +4,10 @@ const open = ['/login', '/register', '/forgot', '/reset', '/invite'];
 /** CSP à nonce, et redirection rapide sans session. L'API reste seule juge des droits. */
 export function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
-  if (!req.cookies.has('unira_session') && !open.some((p) => path.startsWith(p))) {
+  if (process.env.SITE_ONLY && path !== '/') return NextResponse.redirect(new URL('/', req.url));
+  if (path !== '/' && !req.cookies.has('unira_session') && !open.some((p) => path.startsWith(p))) {
     const to = new URL('/login', req.url);
-    if (path !== '/') to.searchParams.set('next', path + req.nextUrl.search);
+    to.searchParams.set('next', path + req.nextUrl.search);
     return NextResponse.redirect(to);
   }
   const nonce = btoa(crypto.randomUUID());

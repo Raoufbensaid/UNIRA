@@ -1,3 +1,4 @@
+'use client';
 import { cx } from '@unira/ui';
 import { FlaskConical } from 'lucide-react';
 import { siAsana, siDiscord, siDropbox, siFigma, siGithub, siGitlab, siGmail, siGooglecalendar, siGoogledrive, siJira, siLinear, siNotion, siTrello } from 'simple-icons';

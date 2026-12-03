@@ -26,12 +26,15 @@ Vérifié le 2026-12-02 : l'API refuse une configuration de production dangereus
 
 ## Non vérifié
 - Fournisseurs réels, sauf la lecture Gmail et Google Calendar et l'envoi SMTP, essayés le 2026-12-03 (actions Gmail confirmées par l'utilisateur ; Gemini, par son API compatible OpenAI, essayé sur des textes inventés) : Slack, IA Anthropic, embeddings, Stripe, Sentry, OpenTelemetry.
-- Images Docker, Docker Compose, workflow CI.
-- Téléphone et émulateur : balayage, appui long, push, liens profonds, OAuth, cache hors ligne. Le mobile a été parcouru dans un aperçu web de développement.
+- Docker Compose et exécution des images sur un serveur. Leur construction et le workflow CI réussissent sur GitHub depuis le 2026-12-03.
+- Application ouverte sur iPhone avec Expo Go le 2026-12-03 (retour de l'utilisateur), sans essai détaillé : balayage, appui long, push, liens profonds, OAuth, cache hors ligne. Le mobile a été parcouru dans un aperçu web de développement.
 - Charge et performance sous trafic réel ; lecteur d'écran (seul le contrôle automatique axe a été fait).
 
 ## Dépendances externes manquantes
 Identifiants OAuth de chaque fournisseur, clé IA, clés et tarifs Stripe, SMTP, domaine et serveur, `extra.eas.projectId`, comptes Apple et Google, adresse de contact sécurité.
+
+## Publication
+Dépôt GitHub public depuis le 2026-12-03, sans licence : tous droits réservés. La page d'accueil peut être publiée sur Vercel ; l'application elle-même n'est pas en ligne, voir [deployment](deployment/README.md).
 
 ## Limites connues
 - Fournisseurs : voir [integrations](integrations/README.md).

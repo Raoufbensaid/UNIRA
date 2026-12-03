@@ -3,6 +3,7 @@
 ## Non publié
 
 - Application web : les 12 modules.
+- Page d’accueil publique, et mode « page d’accueil seule » sur Vercel sans API.
 - Application mobile iOS et Android (bundles exportés, pas encore essayée sur appareil).
 - API REST et WebSocket, worker, 13 connecteurs et une source de démonstration.
 - Assistant IA avec sources citées, automatisations, facturation Stripe.
