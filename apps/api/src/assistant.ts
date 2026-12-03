@@ -5,6 +5,7 @@ import { aiAllowed, search, type Runtime } from '@unira/engine';
 import { effectivePlan, plans } from '@unira/permissions';
 import { askSchema, summarizeSchema } from '@unira/validation';
 import { z } from 'zod';
+import { guide } from './guide';
 import { CurrentAuth, Guarded, Id, InjectRt, Limit, Org, Perm, ZBody, notFound, refuse, type Auth, type OrgCtx } from './http';
 
 export type Source = { n: number; title: string; provider: string; url: string | null; refType: string; refId: string; date: string };
@@ -89,7 +90,7 @@ export class AssistantController {
     const conversation = b.conversationId ? await this.rt.db.aIConversation.findFirst({ where: { id: b.conversationId, ...who }, include: { messages: { orderBy: { createdAt: 'desc' }, take: 6 } } }) : null;
     if (b.conversationId && !conversation) throw notFound();
     const { hits } = await search(this.rt, who, { q: b.question, limit: 12, anyWord: true });
-    const found = (await this.load(o, [...hits, ...(await this.around(o))])).slice(0, 24);
+    const found = [...(await this.load(o, [...hits, ...(await this.around(o))])).slice(0, 24), guide()];
     // L'historique est rappelé sans ses numéros : ils désignaient d'autres sources.
     const history = (conversation?.messages ?? []).reverse().map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content.replace(/\[\d+\]/g, '') }));
     const now = new Date().toLocaleString('fr-FR', { timeZone: a.user.timezone, dateStyle: 'full', timeStyle: 'short' });

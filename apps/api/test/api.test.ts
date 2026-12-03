@@ -271,6 +271,12 @@ describe('recherche et IA', () => {
     expect(r.message.sources).toHaveLength(1);
     expect(llm.prompt).toContain('<source n="1"');
     expect(await e.rt.db.task.count({ where: { creatorId: c.id } })).toBe(0);
+    // Le guide de l'application est la dernière source, et peut être cité.
+    const n = Number([...llm.prompt.matchAll(/<source n="([0-9]+)"/g)].at(-1)![1]), was = llm.reply;
+    expect(llm.prompt).toMatch(new RegExp(`<source n="${n}" app="unira"[^]*Connecter Gmail[^]*Enterprise sur mesure`));
+    llm.reply = `Espace unifié [${n}].`;
+    expect((await c.post('/ai/ask', { question: 'À quoi sert UNIRA ?' })).body.message.sources).toMatchObject([{ n, title: 'Guide d’UNIRA', provider: 'unira' }]);
+    llm.reply = was;
     await e.rt.db.aIUsage.createMany({ data: Array.from({ length: 30 }, () => ({ organizationId: c.org, userId: c.id, purpose: 'x', model: 'x', inputTokens: 0, outputTokens: 0 })) });
     expect((await c.post('/ai/ask', { question: 'Encore ?' })).body.code).toBe('plan_limit');
   });

@@ -1,6 +1,6 @@
 # Connecteurs
 
-Essayés avec un vrai compte : lecture Gmail et Google Calendar (3 décembre 2026). Les autres connecteurs, ainsi que l'envoi et les modifications, n'ont été testés qu'avec des échanges HTTP simulés. Sans identifiants, un connecteur s'affiche « Configuration serveur requise ».
+Essayés avec un vrai compte : lecture Gmail et Google Calendar, envoi et archivage Gmail (3 décembre 2026). Les autres connecteurs, ainsi que les modifications du calendrier, n'ont été testés qu'avec des échanges HTTP simulés. Sans identifiants, un connecteur s'affiche « Configuration serveur requise ».
 
 Adresse de retour à déclarer chez **chaque** fournisseur : `{API_PUBLIC_URL}/api/integrations/callback`.
 

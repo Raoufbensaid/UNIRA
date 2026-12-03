@@ -63,7 +63,7 @@ export function createApi(t: Transport) {
 export type Api = ReturnType<typeof createApi>;
 
 // ── Présentation commune ──
-const names: Record<string, string> = { gmail: 'Gmail', 'google-calendar': 'Google Calendar', 'google-drive': 'Google Drive', outlook: 'Outlook', 'microsoft-calendar': 'Microsoft Calendar', slack: 'Slack', notion: 'Notion', github: 'GitHub', gitlab: 'GitLab', jira: 'Jira', linear: 'Linear', dropbox: 'Dropbox', asana: 'Asana', demo: 'Démo' };
+const names: Record<string, string> = { gmail: 'Gmail', 'google-calendar': 'Google Calendar', 'google-drive': 'Google Drive', outlook: 'Outlook', 'microsoft-calendar': 'Microsoft Calendar', slack: 'Slack', notion: 'Notion', github: 'GitHub', gitlab: 'GitLab', jira: 'Jira', linear: 'Linear', dropbox: 'Dropbox', asana: 'Asana', demo: 'Démo', unira: 'UNIRA' };
 export const providerName = (id: string) => names[id] ?? id;
 export const kindName: Record<EventKind, string> = { email: 'E-mails', message: 'Messages', mention: 'Mentions', calendar: 'Invitations', document: 'Documents', pull_request: 'Pull requests', issue: 'Tickets', comment: 'Commentaires' };
 const categories: Record<string, string> = { demo: 'Démonstration', mail: 'E-mail', chat: 'Messagerie', calendar: 'Calendrier', docs: 'Documents', files: 'Fichiers', dev: 'Développement', tasks: 'Gestion de projet', project: 'Gestion de projet', design: 'Design', crm: 'Relation client', storage: 'Fichiers' };

@@ -25,7 +25,7 @@ Exécuté le 2026-12-03 sur le poste de développement (Windows, PostgreSQL et R
 Vérifié le 2026-12-02 : l'API refuse une configuration de production dangereuse et masque Swagger en production ; revue de sécurité du code.
 
 ## Non vérifié
-- Fournisseurs réels, sauf la lecture Gmail et Google Calendar et l'envoi SMTP, essayés le 2026-12-03 : actions Gmail, Slack, IA, embeddings, Stripe, Sentry, OpenTelemetry.
+- Fournisseurs réels, sauf la lecture Gmail et Google Calendar et l'envoi SMTP, essayés le 2026-12-03 (actions Gmail confirmées par l'utilisateur ; Gemini, par son API compatible OpenAI, essayé sur des textes inventés) : Slack, IA Anthropic, embeddings, Stripe, Sentry, OpenTelemetry.
 - Images Docker, Docker Compose, workflow CI.
 - Téléphone et émulateur : balayage, appui long, push, liens profonds, OAuth, cache hors ligne. Le mobile a été parcouru dans un aperçu web de développement.
 - Charge et performance sous trafic réel ; lecteur d'écran (seul le contrôle automatique axe a été fait).
