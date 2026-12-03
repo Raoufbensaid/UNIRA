@@ -26,7 +26,7 @@ Vérifié le 2026-12-02 : l'API refuse une configuration de production dangereus
 
 ## Non vérifié
 - Fournisseurs réels, sauf la lecture Gmail et Google Calendar et l'envoi SMTP, essayés le 2026-12-03 (actions Gmail confirmées par l'utilisateur ; Gemini, par son API compatible OpenAI, essayé sur des textes inventés) : Slack, IA Anthropic, embeddings, Stripe, Sentry, OpenTelemetry.
-- Docker Compose sur un vrai serveur. Un essai de la pile complète et d'une restauration est écrit dans la CI, pas encore exécuté.
+- Docker Compose sur un vrai serveur. L'essai de la pile complète et d'une restauration réussit dans la CI depuis le 2026-12-03, sur `localhost`, sans fournisseur réel.
 - Application ouverte sur iPhone avec Expo Go le 2026-12-03 (retour de l'utilisateur), sans essai détaillé : balayage, appui long, push, liens profonds, OAuth, cache hors ligne. Le mobile a été parcouru dans un aperçu web de développement.
 - Charge et performance sous trafic réel ; lecteur d'écran (seul le contrôle automatique axe a été fait).
 
