@@ -9,6 +9,23 @@ services:
     environment: { POSTGRES_USER: unira, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD}", POSTGRES_DB: unira }
     volumes: [pg:/var/lib/postgresql/data]
     healthcheck: { test: ["CMD", "pg_isready", "-U", "unira"], interval: 5s, retries: 20 }
+  # Une copie au démarrage puis chaque jour, un fichier par jour de la semaine : sept jours gardés, rien à supprimer.
+  # Les copies restent sur ce serveur : en garder aussi une ailleurs, voir le guide.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { PGHOST: postgres, PGUSER: unira, PGDATABASE: unira, PGPASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: [backups:/backups]
+    depends_on: { postgres: { condition: service_healthy } }
+    command:
+      - sh
+      - -c
+      - |
+        umask 077
+        while true; do
+          if pg_dump -Fc -f /backups/en-cours.part; then mv /backups/en-cours.part "/backups/unira-$$(date +%u).dump" && echo 'Sauvegarde faite'; else echo 'Sauvegarde en échec'; fi
+          sleep 86400
+        done
   redis:
     image: redis:7-alpine
     restart: unless-stopped
@@ -38,4 +55,4 @@ services:
     environment: { UNIRA_DOMAIN: "${UNIRA_DOMAIN}" }
     volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
     depends_on: [api, web]
-volumes: { pg: {}, redis: {}, caddy: {} }
+volumes: { pg: {}, redis: {}, caddy: {}, backups: {} }

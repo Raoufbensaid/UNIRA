@@ -12,4 +12,5 @@
 - Gmail : première relève par étapes et reprise ; les quotas Google et GitHub signalés par un 403 sont traités comme des limites, pas comme des erreurs.
 - Assistant : un guide de l’application est fourni comme source, pour répondre aux questions sur UNIRA.
 - Accessibilité : contrôle axe WCAG 2.2 A/AA dans le parcours de bout en bout.
+- Serveur : script de configuration, sauvegarde quotidienne de la base, essai de la pile complète dans la CI.
 - Dockerfile, exemple Docker Compose avec Caddy, CI GitHub Actions.

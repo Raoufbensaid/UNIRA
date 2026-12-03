@@ -1,6 +1,6 @@
 # Déploiement
 
-**L'API, le worker, PostgreSQL et Redis ne sont hébergés nulle part.** Seule la page d'accueil est préparée pour Vercel (section suivante). La CI GitHub construit les images avec succès, mais elles n'ont jamais été exécutées. Les essayer d'abord en préproduction.
+**L'API, le worker, PostgreSQL et Redis ne sont hébergés nulle part.** Seule la page d'accueil est préparée pour Vercel (section suivante). La CI contient un essai de la pile complète sur `localhost` (`deploy/essai.mjs`). Aucun vrai serveur n'a été essayé : commencer par une préproduction.
 
 ## Page d'accueil sur Vercel
 
@@ -12,29 +12,24 @@ Vercel n'héberge que `apps/web` (répertoire racine du projet Vercel). L'API Ne
 
 ## Serveur unique avec Docker Compose
 
-1. Faire pointer le domaine vers le serveur et ouvrir les ports 80 et 443.
-2. Créer `deploy/production.env` à partir de `.env.example`, avec au minimum :
+Il faut un serveur Linux avec Docker et Compose, un nom de domaine et un compte d'envoi d'e-mails. Les commandes se lancent depuis la racine du dépôt, sur le serveur.
+
+1. Faire pointer le domaine vers le serveur et ouvrir les ports 80 et 443. Ne pas ouvrir PostgreSQL ni Redis : la pile ne les publie pas.
+2. Créer la configuration, avec des secrets tirés au hasard :
    ```
-   NODE_ENV=production
-   DATABASE_URL=postgresql://unira:MOT_DE_PASSE@postgres:5432/unira
-   REDIS_URL=redis://redis:6379
-   WEB_URL=https://app.exemple.fr
-   API_PUBLIC_URL=https://app.exemple.fr
-   TOKEN_ENCRYPTION_KEYS=1:CLE
-   TRUST_PROXY=1
-   SMTP_URL=smtps://...
-   MAIL_FROM=UNIRA <no-reply@exemple.fr>
+   docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w" -w /w node:24-slim node scripts/prepare-server.mjs app.exemple.fr
    ```
-   Retirer `DEMO_CONNECTOR`. La clé se génère avec `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`.
-3. Créer `deploy/.env` avec `POSTGRES_PASSWORD` (le même, sans caractère réservé aux URL) et `UNIRA_DOMAIN=app.exemple.fr`.
-4. Depuis la racine : `docker compose -f deploy/docker-compose.yml up -d --build`.
-5. Vérifier `https://app.exemple.fr/api/health`.
+   Le script crée `deploy/production.env` et `deploy/.env`, et refuse de remplacer des fichiers existants.
+3. Dans `deploy/production.env`, remplir `SMTP_URL` et `MAIL_FROM` (l'API refuse de démarrer sans SMTP), puis les services voulus. Ne pas recopier le `.env` du poste de développement.
+4. Démarrer : `docker compose -f deploy/docker-compose.yml up -d --build`.
+5. Vérifier `https://app.exemple.fr/api/health`, puis créer un compte.
+6. Chez chaque fournisseur OAuth, ajouter l'adresse de retour du nouveau domaine, voir [integrations](../integrations/README.md).
 
 Ces deux fichiers sont exclus de Git et de l'image. `TRUST_PROXY` doit valoir le nombre exact de proxys : trop haut, un client peut falsifier son adresse IP ; trop bas, tous les clients partagent les mêmes limites de débit.
 
 ## Exploitation
 
-- **Sauvegardes** : `pg_dump` quotidien, chiffré, hors du serveur, avec restauration testée. Conserver `TOKEN_ENCRYPTION_KEYS` **séparément** : sans elle, les connexions OAuth sont perdues.
+- **Sauvegardes** : le service `backup` fait un `pg_dump` au démarrage puis chaque jour, et garde sept jours dans le volume `backups`. Ce volume est sur le même serveur et n'est pas chiffré : copier régulièrement les fichiers ailleurs, chiffrés. Copie : `docker compose -f deploy/docker-compose.yml cp backup:/backups ./sauvegardes`. Restauration à essayer d'abord dans une base vide, avec `pg_restore`. Conserver `TOKEN_ENCRYPTION_KEYS` **séparément** : sans elle, les connexions OAuth sont perdues.
 - **Redis** contient les files : persistance activée et `noeviction`.
 - **Montée en charge** : API et worker sont multipliables. L'exemple garde une base et un Redis uniques, donc sans haute disponibilité.
 - **Retour arrière** : redéployer l'image précédente. Les migrations ne se défont pas : restaurer la sauvegarde si nécessaire.

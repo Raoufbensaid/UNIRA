@@ -1,0 +1,5 @@
+# Essai seulement (CI) : les e-mails restent dans une boîte locale et ne partent jamais.
+services:
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports: ["127.0.0.1:8025:8025"]

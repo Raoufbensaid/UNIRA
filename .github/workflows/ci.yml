@@ -55,4 +55,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - run: for t in api worker migrate web; do docker build --target $t -t unira-$t .; done
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - name: Pile de production sur localhost, secrets et e-mails jetables
+        env: { COMPOSE_FILE: "deploy/docker-compose.yml:deploy/docker-compose.essai.yml" }
+        run: |
+          node scripts/prepare-server.mjs localhost
+          sed -i 's#^SMTP_URL=.*#SMTP_URL=smtp://mailpit:1025#' deploy/production.env
+          docker compose up -d --build
+          timeout 60 sh -c 'until docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt caddy.crt; do sleep 1; done'
+          NODE_EXTRA_CA_CERTS=caddy.crt node deploy/essai.mjs || { docker compose ps -a; docker compose logs --tail 60; exit 1; }
+          timeout 60 sh -c 'until docker compose logs worker | grep -q "Worker prêt"; do sleep 1; done'
+      - name: Restauration d'une sauvegarde
+        env: { COMPOSE_FILE: "deploy/docker-compose.yml:deploy/docker-compose.essai.yml" }
+        run: |
+          docker compose restart backup
+          timeout 60 sh -c 'until [ "$(docker compose logs backup | grep -c "Sauvegarde faite")" -ge 2 ]; do sleep 1; done'
+          docker compose exec -T postgres createdb -U unira essai
+          docker compose exec -T backup sh -c 'pg_restore --exit-on-error -d essai /backups/unira-*.dump'
+          test "$(docker compose exec -T postgres psql -U unira -d essai -Atc "select count(*) from \"User\" where email='essai@example.test'")" = 1
