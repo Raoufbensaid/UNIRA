@@ -29,7 +29,8 @@ const token = (await (await fetch(`${mail}/message/${id}`)).json()).Text.match(/
 assert.ok(token, 'lien de confirmation absent');
 await call('/auth/login', { email, password });
 await call('/auth/verify', { token });
-await call('/dashboard');
+const day = (n) => encodeURIComponent(new Date(Date.now() + n * 864e5).toISOString());
+await call(`/dashboard?from=${day(0)}&to=${day(1)}`);
 
 const { ticket } = await call('/auth/ws-ticket', {});
 await new Promise((ok, ko) => {
